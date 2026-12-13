@@ -10,7 +10,7 @@ namespace LibraryOtomation
 	/// <summary>
 	/// Information about a signed-in user (Users + Roles tables).
 	/// </summary>
-	internal class UserInfo
+	public class UserInfo
 	{
 		public int UserId { get; set; }
 		public string FullName { get; set; }
@@ -255,16 +255,50 @@ namespace LibraryOtomation
 		/// <summary>Searches title, author, publisher, ISBN/ISSN and barcode. An empty keyword returns everything.</summary>
 		public static DataTable SearchCatalog(string keyword)
 		{
+			return SearchCatalog(keyword, null, null);
+		}
+
+		/// <summary>Searches catalog with optional category and resource-type filters.</summary>
+		public static DataTable SearchCatalog(string keyword, int? categoryId, string resourceType)
+		{
 			const string sql = @"SELECT * FROM dbo.vw_CatalogSearch
-								 WHERE @Keyword = N''
+								 WHERE (@Keyword = N''
 									OR Title LIKE @Pattern OR Author LIKE @Pattern OR Publisher LIKE @Pattern
-									OR ISBN_ISSN LIKE @Pattern OR Barcode LIKE @Pattern
+									OR ISBN_ISSN LIKE @Pattern OR Barcode LIKE @Pattern)
+								   AND (@CategoryId IS NULL OR CategoryId = @CategoryId)
+								   AND (@ResourceType IS NULL OR ResourceType = @ResourceType)
 								 ORDER BY Title";
 
 			string trimmed = (keyword ?? string.Empty).Trim();
+			string normalizedType = string.IsNullOrWhiteSpace(resourceType) ? null : resourceType.Trim();
+
+			SqlParameter categoryParam = new SqlParameter("@CategoryId", SqlDbType.Int);
+			categoryParam.Value = categoryId.HasValue ? (object)categoryId.Value : DBNull.Value;
+
+			SqlParameter typeParam = new SqlParameter("@ResourceType", SqlDbType.NVarChar, 30);
+			typeParam.Value = normalizedType != null ? (object)normalizedType : DBNull.Value;
+
 			return ExecuteQuery(sql,
 				Param("@Keyword", trimmed),
-				Param("@Pattern", "%" + trimmed + "%"));
+				Param("@Pattern", "%" + trimmed + "%"),
+				categoryParam,
+				typeParam);
+		}
+
+		/// <summary>Returns detailed profile and MemberRules limits for the given user.</summary>
+		public static DataRow GetUserProfile(int userId)
+		{
+			const string sql = @"SELECT u.UserId, u.FullName, u.Email, u.StudentOrStaffNo, u.Phone,
+										u.RoleId, r.RoleName, u.MemberRuleId, mr.RuleName,
+										mr.MaxBookLoans, mr.BookLoanDays, mr.MaxMultimediaLoans, mr.MultimediaLoanDays,
+										mr.MaxReserveLoans, mr.ReserveLoanHours, mr.MaxRenewalsPerItem, u.MustChangePassword
+								 FROM dbo.Users u
+								 INNER JOIN dbo.Roles r ON u.RoleId = r.RoleId
+								 INNER JOIN dbo.MemberRules mr ON u.MemberRuleId = mr.MemberRuleId
+								 WHERE u.UserId = @UserId";
+
+			DataTable table = ExecuteQuery(sql, Param("@UserId", userId));
+			return table.Rows.Count > 0 ? table.Rows[0] : null;
 		}
 
 		#endregion
@@ -307,6 +341,12 @@ namespace LibraryOtomation
 			return ExecuteQuery("SELECT * FROM dbo.vw_LoansCalculation WHERE ReturnDate IS NULL ORDER BY DueDate");
 		}
 
+		public static DataTable GetLoanHistoryByUser(int userId)
+		{
+			return ExecuteQuery("SELECT * FROM dbo.vw_LoansCalculation WHERE UserId = @UserId AND ReturnDate IS NOT NULL ORDER BY ReturnDate DESC",
+				Param("@UserId", userId));
+		}
+
 		#endregion
 
 		#region Fines / reservations
@@ -339,6 +379,293 @@ namespace LibraryOtomation
 								 WHERE rv.UserId = @UserId
 								 ORDER BY rv.ReservedAt DESC";
 			return ExecuteQuery(sql, Param("@UserId", userId));
+		}
+
+		/// <summary>Creates a queue reservation for a loanable physical resource.</summary>
+		public static void CreateReservation(int resourceId, int userId)
+		{
+			using (SqlConnection connection = GetConnection())
+			{
+				connection.Open();
+				using (SqlTransaction transaction = connection.BeginTransaction())
+				{
+					try
+					{
+						using (SqlCommand checkCopyCmd = new SqlCommand(
+							@"SELECT COUNT(1) FROM dbo.Resources r
+							  INNER JOIN dbo.PhysicalCopies pc ON r.ResourceId = pc.ResourceId
+							  WHERE r.ResourceId = @ResourceId AND r.ResourceType = N'Fiziksel' AND pc.IsLoanable = 1",
+							connection, transaction))
+						{
+							checkCopyCmd.Parameters.Add(Param("@ResourceId", resourceId));
+							if (Convert.ToInt32(checkCopyCmd.ExecuteScalar()) == 0)
+								throw new InvalidOperationException("Yalnızca ödünç verilebilir fiziksel kaynaklar için rezervasyon yapılabilir.");
+						}
+
+						using (SqlCommand checkLoanCmd = new SqlCommand(
+							@"SELECT COUNT(1) FROM dbo.Loans l
+							  INNER JOIN dbo.PhysicalCopies pc ON l.CopyId = pc.CopyId
+							  WHERE pc.ResourceId = @ResourceId AND l.UserId = @UserId AND l.ReturnDate IS NULL",
+							connection, transaction))
+						{
+							checkLoanCmd.Parameters.Add(Param("@ResourceId", resourceId));
+							checkLoanCmd.Parameters.Add(Param("@UserId", userId));
+							if (Convert.ToInt32(checkLoanCmd.ExecuteScalar()) > 0)
+								throw new InvalidOperationException("Bu kaynak şu anda üzerinizde ödünç olarak görünmektedir.");
+						}
+
+						using (SqlCommand checkResCmd = new SqlCommand(
+							@"SELECT COUNT(1) FROM dbo.Reservations
+							  WHERE ResourceId = @ResourceId AND UserId = @UserId AND Status IN (N'Beklemede', N'Hazir')",
+							connection, transaction))
+						{
+							checkResCmd.Parameters.Add(Param("@ResourceId", resourceId));
+							checkResCmd.Parameters.Add(Param("@UserId", userId));
+							if (Convert.ToInt32(checkResCmd.ExecuteScalar()) > 0)
+								throw new InvalidOperationException("Bu kaynak için zaten aktif bir rezervasyonunuz bulunmaktadır.");
+						}
+
+						using (SqlCommand insertCmd = new SqlCommand(
+							@"INSERT INTO dbo.Reservations (ResourceId, UserId, Status)
+							  VALUES (@ResourceId, @UserId, N'Beklemede')",
+							connection, transaction))
+						{
+							insertCmd.Parameters.Add(Param("@ResourceId", resourceId));
+							insertCmd.Parameters.Add(Param("@UserId", userId));
+							insertCmd.ExecuteNonQuery();
+						}
+
+						transaction.Commit();
+					}
+					catch
+					{
+						transaction.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
+		/// <summary>Cancels an active reservation and releases or reassigns any copy held for it.</summary>
+		public static void CancelReservation(int reservationId, int userId)
+		{
+			using (SqlConnection connection = GetConnection())
+			{
+				connection.Open();
+				using (SqlTransaction transaction = connection.BeginTransaction())
+				{
+					try
+					{
+						int resourceId;
+						object assignedCopyObj = null;
+						string status;
+
+						using (SqlCommand selectCmd = new SqlCommand(
+							@"SELECT ResourceId, AssignedCopyId, Status
+							  FROM dbo.Reservations WITH (UPDLOCK, HOLDLOCK)
+							  WHERE ReservationId = @ReservationId AND UserId = @UserId",
+							connection, transaction))
+						{
+							selectCmd.Parameters.Add(Param("@ReservationId", reservationId));
+							selectCmd.Parameters.Add(Param("@UserId", userId));
+							using (SqlDataReader reader = selectCmd.ExecuteReader())
+							{
+								if (!reader.Read())
+									throw new InvalidOperationException("İptal edilecek rezervasyon kaydı bulunamadı.");
+
+								resourceId = Convert.ToInt32(reader["ResourceId"]);
+								assignedCopyObj = reader["AssignedCopyId"];
+								status = Convert.ToString(reader["Status"]);
+							}
+						}
+
+						if (status != "Beklemede" && status != "Hazir")
+							throw new InvalidOperationException("Yalnızca beklemedeki veya hazır rezervasyonlar iptal edilebilir.");
+
+						using (SqlCommand cancelCmd = new SqlCommand(
+							"UPDATE dbo.Reservations SET Status = N'Iptal' WHERE ReservationId = @ReservationId",
+							connection, transaction))
+						{
+							cancelCmd.Parameters.Add(Param("@ReservationId", reservationId));
+							cancelCmd.ExecuteNonQuery();
+						}
+
+						if (status == "Hazir" && assignedCopyObj != null && assignedCopyObj != DBNull.Value)
+						{
+							int copyId = Convert.ToInt32(assignedCopyObj);
+							int? nextResId = null;
+							int nextUserId = 0;
+							string nextEmail = null;
+
+							using (SqlCommand nextCmd = new SqlCommand(
+								@"SELECT TOP 1 r.ReservationId, r.UserId, u.Email
+								  FROM dbo.Reservations r
+								  INNER JOIN dbo.Users u ON r.UserId = u.UserId
+								  WHERE r.ResourceId = @ResourceId AND r.Status = N'Beklemede'
+								  ORDER BY r.ReservedAt ASC",
+								connection, transaction))
+							{
+								nextCmd.Parameters.Add(Param("@ResourceId", resourceId));
+								using (SqlDataReader reader = nextCmd.ExecuteReader())
+								{
+									if (reader.Read())
+									{
+										nextResId = Convert.ToInt32(reader["ReservationId"]);
+										nextUserId = Convert.ToInt32(reader["UserId"]);
+										nextEmail = Convert.ToString(reader["Email"]);
+									}
+								}
+							}
+
+							if (nextResId.HasValue)
+							{
+								using (SqlCommand promoteCmd = new SqlCommand(
+									@"UPDATE dbo.Reservations
+									  SET Status = N'Hazir', AssignedCopyId = @CopyId, ReadyUntil = DATEADD(DAY, 2, SYSDATETIME())
+									  WHERE ReservationId = @NextResId",
+									connection, transaction))
+								{
+									promoteCmd.Parameters.Add(Param("@CopyId", copyId));
+									promoteCmd.Parameters.Add(Param("@NextResId", nextResId.Value));
+									promoteCmd.ExecuteNonQuery();
+								}
+
+								using (SqlCommand mailCmd = new SqlCommand(
+									@"INSERT INTO dbo.MailQueue (UserId, ToEmail, MailType, Subject, Body)
+									  SELECT @UserId, @ToEmail, N'Rezervasyon', N'Rezerve Ettiginiz Kaynak Hazir',
+											 N'""' + Title + N'"" kaynagi bankoda ayrilmistir. 2 gun icinde teslim alabilirsiniz.'
+									  FROM dbo.Resources WHERE ResourceId = @ResourceId",
+									connection, transaction))
+								{
+									mailCmd.Parameters.Add(Param("@UserId", nextUserId));
+									mailCmd.Parameters.Add(Param("@ToEmail", nextEmail));
+									mailCmd.Parameters.Add(Param("@ResourceId", resourceId));
+									mailCmd.ExecuteNonQuery();
+								}
+							}
+							else
+							{
+								using (SqlCommand shelfCmd = new SqlCommand(
+									"UPDATE dbo.PhysicalCopies SET Status = N'Rafta' WHERE CopyId = @CopyId",
+									connection, transaction))
+								{
+									shelfCmd.Parameters.Add(Param("@CopyId", copyId));
+									shelfCmd.ExecuteNonQuery();
+								}
+							}
+						}
+
+						transaction.Commit();
+					}
+					catch
+					{
+						transaction.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
+		#endregion
+
+		#region Reading lists / requests
+
+		public static DataTable GetReadingListsByUser(int userId)
+		{
+			const string sql = @"SELECT ul.ReadingListId, ul.ListName, ul.CreatedAt, COUNT(rli.ReadingListItemId) AS ItemCount
+								 FROM dbo.UserReadingLists ul
+								 LEFT JOIN dbo.ReadingListItems rli ON ul.ReadingListId = rli.ReadingListId
+								 WHERE ul.UserId = @UserId
+								 GROUP BY ul.ReadingListId, ul.ListName, ul.CreatedAt
+								 ORDER BY ul.CreatedAt DESC";
+			return ExecuteQuery(sql, Param("@UserId", userId));
+		}
+
+		public static int CreateReadingList(int userId, string listName)
+		{
+			string trimmed = (listName ?? string.Empty).Trim();
+			if (string.IsNullOrEmpty(trimmed))
+				throw new InvalidOperationException("Okuma listesi adı boş olamaz.");
+
+			object result = ExecuteScalar(
+				"INSERT INTO dbo.UserReadingLists (UserId, ListName) VALUES (@UserId, @ListName); SELECT SCOPE_IDENTITY();",
+				Param("@UserId", userId),
+				Param("@ListName", trimmed));
+			return Convert.ToInt32(result);
+		}
+
+		public static void DeleteReadingList(int readingListId, int userId)
+		{
+			ExecuteNonQuery("DELETE FROM dbo.UserReadingLists WHERE ReadingListId = @ReadingListId AND UserId = @UserId",
+				Param("@ReadingListId", readingListId),
+				Param("@UserId", userId));
+		}
+
+		public static DataTable GetReadingListItems(int readingListId)
+		{
+			const string sql = @"SELECT rli.ReadingListItemId, rli.ReadingListId, rli.ResourceId,
+										r.Title, r.Author, r.Publisher, r.PublicationYear, r.ResourceType, c.CategoryName, rli.AddedAt
+								 FROM dbo.ReadingListItems rli
+								 INNER JOIN dbo.Resources r ON rli.ResourceId = r.ResourceId
+								 INNER JOIN dbo.Categories c ON r.CategoryId = c.CategoryId
+								 WHERE rli.ReadingListId = @ReadingListId
+								 ORDER BY rli.AddedAt DESC";
+			return ExecuteQuery(sql, Param("@ReadingListId", readingListId));
+		}
+
+		public static void AddReadingListItem(int readingListId, int resourceId)
+		{
+			object exists = ExecuteScalar(
+				"SELECT COUNT(1) FROM dbo.ReadingListItems WHERE ReadingListId = @ReadingListId AND ResourceId = @ResourceId",
+				Param("@ReadingListId", readingListId),
+				Param("@ResourceId", resourceId));
+
+			if (Convert.ToInt32(exists) > 0)
+				throw new InvalidOperationException("Bu kaynak seçili okuma listesinde zaten mevcut.");
+
+			ExecuteNonQuery(
+				"INSERT INTO dbo.ReadingListItems (ReadingListId, ResourceId) VALUES (@ReadingListId, @ResourceId)",
+				Param("@ReadingListId", readingListId),
+				Param("@ResourceId", resourceId));
+		}
+
+		public static void RemoveReadingListItem(int readingListItemId, int userId)
+		{
+			const string sql = @"DELETE rli FROM dbo.ReadingListItems rli
+								 INNER JOIN dbo.UserReadingLists ul ON rli.ReadingListId = ul.ReadingListId
+								 WHERE rli.ReadingListItemId = @ReadingListItemId AND ul.UserId = @UserId";
+			ExecuteNonQuery(sql,
+				Param("@ReadingListItemId", readingListItemId),
+				Param("@UserId", userId));
+		}
+
+		public static DataTable GetResourceRequestsByUser(int userId)
+		{
+			const string sql = @"SELECT RequestId, Title, Author, Publisher, ISBN_ISSN, SuggestedType, Justification, Status, CreatedAt
+								 FROM dbo.ResourceRequests
+								 WHERE RequestedByUserId = @RequestedByUserId
+								 ORDER BY CreatedAt DESC";
+			return ExecuteQuery(sql, Param("@RequestedByUserId", userId));
+		}
+
+		public static void CreateResourceRequest(int userId, string title, string author, string publisher, string isbnIssn, string suggestedType, string justification)
+		{
+			string trimmedTitle = (title ?? string.Empty).Trim();
+			if (string.IsNullOrEmpty(trimmedTitle))
+				throw new InvalidOperationException("Talep edilen kaynak adı boş olamaz.");
+
+			const string sql = @"INSERT INTO dbo.ResourceRequests
+								 (RequestedByUserId, Title, Author, Publisher, ISBN_ISSN, SuggestedType, Justification)
+								 VALUES (@RequestedByUserId, @Title, @Author, @Publisher, @ISBN_ISSN, @SuggestedType, @Justification)";
+
+			ExecuteNonQuery(sql,
+				Param("@RequestedByUserId", userId),
+				Param("@Title", trimmedTitle),
+				Param("@Author", string.IsNullOrWhiteSpace(author) ? null : author.Trim()),
+				Param("@Publisher", string.IsNullOrWhiteSpace(publisher) ? null : publisher.Trim()),
+				Param("@ISBN_ISSN", string.IsNullOrWhiteSpace(isbnIssn) ? null : isbnIssn.Trim()),
+				Param("@SuggestedType", string.IsNullOrWhiteSpace(suggestedType) ? "Fiziksel" : suggestedType.Trim()),
+				Param("@Justification", string.IsNullOrWhiteSpace(justification) ? null : justification.Trim()));
 		}
 
 		#endregion

@@ -35,86 +35,167 @@
 			this.passwordTxtBox = new System.Windows.Forms.TextBox();
 			this.signInAsGuestBtn = new System.Windows.Forms.Button();
 			this.togglePswVisibilityCheckBox = new System.Windows.Forms.CheckBox();
+			this.pnlBanner = new System.Windows.Forms.Panel();
+			this.lblAppSubtitle = new System.Windows.Forms.Label();
+			this.lblAppTitle = new System.Windows.Forms.Label();
+			this.pnlLoginCard = new System.Windows.Forms.Panel();
+			this.lblCardTitle = new System.Windows.Forms.Label();
+			this.pnlBanner.SuspendLayout();
+			this.pnlLoginCard.SuspendLayout();
 			this.SuspendLayout();
+			// 
+			// pnlBanner
+			// 
+			this.pnlBanner.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(62)))), ((int)(((byte)(39)))), ((int)(((byte)(35)))));
+			this.pnlBanner.Controls.Add(this.lblAppSubtitle);
+			this.pnlBanner.Controls.Add(this.lblAppTitle);
+			this.pnlBanner.Dock = System.Windows.Forms.DockStyle.Top;
+			this.pnlBanner.Location = new System.Drawing.Point(0, 0);
+			this.pnlBanner.Name = "pnlBanner";
+			this.pnlBanner.Size = new System.Drawing.Size(500, 92);
+			this.pnlBanner.TabIndex = 0;
+			// 
+			// lblAppTitle
+			// 
+			this.lblAppTitle.AutoSize = true;
+			this.lblAppTitle.Font = new System.Drawing.Font("Segoe UI", 15F, System.Drawing.FontStyle.Bold);
+			this.lblAppTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(253)))), ((int)(((byte)(248)))));
+			this.lblAppTitle.Location = new System.Drawing.Point(32, 18);
+			this.lblAppTitle.Name = "lblAppTitle";
+			this.lblAppTitle.Size = new System.Drawing.Size(230, 28);
+			this.lblAppTitle.TabIndex = 0;
+			this.lblAppTitle.Text = "Kütüphane Otomasyonu";
+			// 
+			// lblAppSubtitle
+			// 
+			this.lblAppSubtitle.AutoSize = true;
+			this.lblAppSubtitle.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+			this.lblAppSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(215)))), ((int)(((byte)(199)))), ((int)(((byte)(178)))));
+			this.lblAppSubtitle.Location = new System.Drawing.Point(34, 52);
+			this.lblAppSubtitle.Name = "lblAppSubtitle";
+			this.lblAppSubtitle.Size = new System.Drawing.Size(196, 17);
+			this.lblAppSubtitle.TabIndex = 1;
+			this.lblAppSubtitle.Text = "Üye, Personel ve Katalog Girişi";
+			// 
+			// pnlLoginCard
+			// 
+			this.pnlLoginCard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(253)))), ((int)(((byte)(248)))));
+			this.pnlLoginCard.Controls.Add(this.lblCardTitle);
+			this.pnlLoginCard.Controls.Add(this.label1);
+			this.pnlLoginCard.Controls.Add(this.emailTxtBox);
+			this.pnlLoginCard.Controls.Add(this.label2);
+			this.pnlLoginCard.Controls.Add(this.passwordTxtBox);
+			this.pnlLoginCard.Controls.Add(this.togglePswVisibilityCheckBox);
+			this.pnlLoginCard.Controls.Add(this.signInBtn);
+			this.pnlLoginCard.Location = new System.Drawing.Point(45, 118);
+			this.pnlLoginCard.Name = "pnlLoginCard";
+			this.pnlLoginCard.Size = new System.Drawing.Size(410, 232);
+			this.pnlLoginCard.TabIndex = 1;
+			// 
+			// lblCardTitle
+			// 
+			this.lblCardTitle.AutoSize = true;
+			this.lblCardTitle.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
+			this.lblCardTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(30)))), ((int)(((byte)(22)))));
+			this.lblCardTitle.Location = new System.Drawing.Point(28, 20);
+			this.lblCardTitle.Name = "lblCardTitle";
+			this.lblCardTitle.Size = new System.Drawing.Size(112, 20);
+			this.lblCardTitle.TabIndex = 0;
+			this.lblCardTitle.Text = "Hesap Bilgileri";
 			// 
 			// label1
 			// 
 			this.label1.AutoSize = true;
-			this.label1.Location = new System.Drawing.Point(65, 83);
+			this.label1.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+			this.label1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(91)))), ((int)(((byte)(79)))));
+			this.label1.Location = new System.Drawing.Point(28, 56);
 			this.label1.Name = "label1";
-			this.label1.Size = new System.Drawing.Size(43, 13);
-			this.label1.TabIndex = 0;
+			this.label1.Size = new System.Drawing.Size(52, 17);
+			this.label1.TabIndex = 1;
 			this.label1.Text = "E-posta";
 			this.label1.Click += new System.EventHandler(this.label1_Click);
 			// 
 			// emailTxtBox
 			// 
-			this.emailTxtBox.Location = new System.Drawing.Point(114, 80);
+			this.emailTxtBox.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+			this.emailTxtBox.Location = new System.Drawing.Point(31, 76);
 			this.emailTxtBox.Name = "emailTxtBox";
-			this.emailTxtBox.Size = new System.Drawing.Size(100, 20);
-			this.emailTxtBox.TabIndex = 1;
-			// 
-			// signInBtn
-			// 
-			this.signInBtn.Location = new System.Drawing.Point(114, 159);
-			this.signInBtn.Name = "signInBtn";
-			this.signInBtn.Size = new System.Drawing.Size(75, 23);
-			this.signInBtn.TabIndex = 2;
-			this.signInBtn.Text = "Giriş Yap";
-			this.signInBtn.UseVisualStyleBackColor = true;
-			this.signInBtn.Click += new System.EventHandler(this.signInBtn_Click);
+			this.emailTxtBox.Size = new System.Drawing.Size(348, 24);
+			this.emailTxtBox.TabIndex = 2;
 			// 
 			// label2
 			// 
 			this.label2.AutoSize = true;
-			this.label2.Location = new System.Drawing.Point(80, 116);
+			this.label2.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+			this.label2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(109)))), ((int)(((byte)(91)))), ((int)(((byte)(79)))));
+			this.label2.Location = new System.Drawing.Point(28, 112);
 			this.label2.Name = "label2";
-			this.label2.Size = new System.Drawing.Size(28, 13);
+			this.label2.Size = new System.Drawing.Size(34, 17);
 			this.label2.TabIndex = 3;
 			this.label2.Text = "Şifre";
 			// 
 			// passwordTxtBox
 			// 
-			this.passwordTxtBox.Location = new System.Drawing.Point(114, 113);
+			this.passwordTxtBox.Font = new System.Drawing.Font("Segoe UI", 9.5F);
+			this.passwordTxtBox.Location = new System.Drawing.Point(31, 132);
 			this.passwordTxtBox.Name = "passwordTxtBox";
-			this.passwordTxtBox.Size = new System.Drawing.Size(100, 20);
+			this.passwordTxtBox.Size = new System.Drawing.Size(272, 24);
 			this.passwordTxtBox.TabIndex = 4;
-			// 
-			// signInAsGuestBtn
-			// 
-			this.signInAsGuestBtn.Location = new System.Drawing.Point(101, 317);
-			this.signInAsGuestBtn.Name = "signInAsGuestBtn";
-			this.signInAsGuestBtn.Size = new System.Drawing.Size(146, 23);
-			this.signInAsGuestBtn.TabIndex = 5;
-			this.signInAsGuestBtn.Text = "Misafir Olarak Giriş Yap";
-			this.signInAsGuestBtn.UseVisualStyleBackColor = true;
+			this.passwordTxtBox.UseSystemPasswordChar = true;
 			// 
 			// togglePswVisibilityCheckBox
 			// 
 			this.togglePswVisibilityCheckBox.AutoSize = true;
-			this.togglePswVisibilityCheckBox.Location = new System.Drawing.Point(220, 116);
+			this.togglePswVisibilityCheckBox.Font = new System.Drawing.Font("Segoe UI", 9F);
+			this.togglePswVisibilityCheckBox.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(44)))), ((int)(((byte)(30)))), ((int)(((byte)(22)))));
+			this.togglePswVisibilityCheckBox.Location = new System.Drawing.Point(314, 135);
 			this.togglePswVisibilityCheckBox.Name = "togglePswVisibilityCheckBox";
-			this.togglePswVisibilityCheckBox.Size = new System.Drawing.Size(57, 17);
-			this.togglePswVisibilityCheckBox.TabIndex = 6;
+			this.togglePswVisibilityCheckBox.Size = new System.Drawing.Size(65, 19);
+			this.togglePswVisibilityCheckBox.TabIndex = 5;
 			this.togglePswVisibilityCheckBox.Text = "Göster";
 			this.togglePswVisibilityCheckBox.UseVisualStyleBackColor = true;
+			this.togglePswVisibilityCheckBox.CheckedChanged += new System.EventHandler(this.togglePswVisibilityCheckBox_CheckedChanged);
+			// 
+			// signInBtn
+			// 
+			this.signInBtn.Location = new System.Drawing.Point(31, 174);
+			this.signInBtn.Name = "signInBtn";
+			this.signInBtn.Size = new System.Drawing.Size(348, 36);
+			this.signInBtn.TabIndex = 6;
+			this.signInBtn.Text = "Giriş Yap";
+			this.signInBtn.UseVisualStyleBackColor = false;
+			this.signInBtn.Click += new System.EventHandler(this.signInBtn_Click);
+			// 
+			// signInAsGuestBtn
+			// 
+			this.signInAsGuestBtn.Location = new System.Drawing.Point(45, 368);
+			this.signInAsGuestBtn.Name = "signInAsGuestBtn";
+			this.signInAsGuestBtn.Size = new System.Drawing.Size(410, 36);
+			this.signInAsGuestBtn.TabIndex = 2;
+			this.signInAsGuestBtn.Text = "Misafir Olarak Giriş Yap (Katalog Görüntüle)";
+			this.signInAsGuestBtn.UseVisualStyleBackColor = false;
+			this.signInAsGuestBtn.Click += new System.EventHandler(this.signInAsGuestBtn_Click);
 			// 
 			// SignInForm
 			// 
+			this.AcceptButton = this.signInBtn;
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-			this.ClientSize = new System.Drawing.Size(502, 450);
-			this.Controls.Add(this.togglePswVisibilityCheckBox);
+			this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(241)))), ((int)(((byte)(229)))));
+			this.ClientSize = new System.Drawing.Size(500, 434);
 			this.Controls.Add(this.signInAsGuestBtn);
-			this.Controls.Add(this.passwordTxtBox);
-			this.Controls.Add(this.label2);
-			this.Controls.Add(this.signInBtn);
-			this.Controls.Add(this.emailTxtBox);
-			this.Controls.Add(this.label1);
+			this.Controls.Add(this.pnlLoginCard);
+			this.Controls.Add(this.pnlBanner);
+			this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle;
+			this.MaximizeBox = false;
 			this.Name = "SignInForm";
+			this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
 			this.Text = "Giriş Yapınız | Kütüphane Otomasyonu";
+			this.pnlBanner.ResumeLayout(false);
+			this.pnlBanner.PerformLayout();
+			this.pnlLoginCard.ResumeLayout(false);
+			this.pnlLoginCard.PerformLayout();
 			this.ResumeLayout(false);
-			this.PerformLayout();
 
 		}
 
@@ -127,6 +208,10 @@
 		private System.Windows.Forms.TextBox passwordTxtBox;
 		private System.Windows.Forms.Button signInAsGuestBtn;
 		private System.Windows.Forms.CheckBox togglePswVisibilityCheckBox;
+		private System.Windows.Forms.Panel pnlBanner;
+		private System.Windows.Forms.Label lblAppSubtitle;
+		private System.Windows.Forms.Label lblAppTitle;
+		private System.Windows.Forms.Panel pnlLoginCard;
+		private System.Windows.Forms.Label lblCardTitle;
 	}
 }
-

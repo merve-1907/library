@@ -1,27 +1,71 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
-
 
 namespace LibraryOtomation
 {
 	public partial class SignInForm : Form
 	{
-		Functions functions = new Functions();
+		private readonly Functions functions = new Functions();
+
 		public SignInForm()
 		{
 			InitializeComponent();
+			ApplyTheme();
+		}
+
+		private void ApplyTheme()
+		{
+			UiTheme.ApplyFormBase(this);
+			pnlBanner.BackColor = UiTheme.WalnutDark;
+			lblAppTitle.Font = UiTheme.TitleFont;
+			lblAppTitle.ForeColor = UiTheme.LightCream;
+			lblAppSubtitle.Font = UiTheme.BodyFont;
+			lblAppSubtitle.ForeColor = UiTheme.TanBorder;
+
+			UiTheme.StyleCard(pnlLoginCard);
+			lblCardTitle.Font = UiTheme.SectionFont;
+			lblCardTitle.ForeColor = UiTheme.InkDark;
+			label1.ForeColor = UiTheme.InkMuted;
+			label2.ForeColor = UiTheme.InkMuted;
+
+			UiTheme.StyleTextBox(emailTxtBox);
+			UiTheme.StyleTextBox(passwordTxtBox);
+			UiTheme.StylePrimaryButton(signInBtn);
+			UiTheme.StyleSecondaryButton(signInAsGuestBtn);
 		}
 
 		private void label1_Click(object sender, EventArgs e)
 		{
-			
+		}
+
+		private void togglePswVisibilityCheckBox_CheckedChanged(object sender, EventArgs e)
+		{
+			passwordTxtBox.UseSystemPasswordChar = !togglePswVisibilityCheckBox.Checked;
+		}
+
+		private void OpenUserMainForm(UserInfo user)
+		{
+			userMainForm mainForm = new userMainForm(user);
+			mainForm.FormClosed += (s, args) =>
+			{
+				if (mainForm.SignedOut)
+				{
+					passwordTxtBox.Clear();
+					this.Show();
+					emailTxtBox.Focus();
+				}
+				else
+				{
+					this.Close();
+				}
+			};
+			this.Hide();
+			mainForm.Show();
+		}
+
+		private void signInAsGuestBtn_Click(object sender, EventArgs e)
+		{
+			OpenUserMainForm(null);
 		}
 
 		private void signInBtn_Click(object sender, EventArgs e)
@@ -31,13 +75,13 @@ namespace LibraryOtomation
 
 			if (!functions.isValidEmail(email))
 			{
-				MessageBox.Show("Geçersiz e-posta");
+				MessageBox.Show("Geçersiz e-posta adresi.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
 
 			if (string.IsNullOrEmpty(password))
 			{
-				MessageBox.Show("Lütfen şifrenizi giriniz.");
+				MessageBox.Show("Lütfen şifrenizi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
 
@@ -46,16 +90,26 @@ namespace LibraryOtomation
 				UserInfo user = DatabaseFunctions.Login(email, password);
 				if (user == null)
 				{
-					MessageBox.Show("E-posta veya şifre hatalı.");
+					MessageBox.Show("E-posta veya şifre hatalı.", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 					return;
 				}
 
-				MessageBox.Show("Giriş başarılı! Hoş geldiniz, " + user.FullName + " (" + user.RoleName + ")");
-
 				if (user.MustChangePassword)
-					MessageBox.Show("Güvenliğiniz için lütfen şifrenizi değiştiriniz.");
+					MessageBox.Show("Güvenliğiniz için lütfen şifrenizi değiştiriniz.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-				// TODO: open the role-specific main form here
+				if (user.RoleId == 7 || user.RoleId == 8)
+				{
+					OpenUserMainForm(user);
+				}
+				else
+				{
+					// TODO: open role-specific staff/admin form once created
+					MessageBox.Show(
+						"Giriş başarılı: " + user.FullName + " (" + user.RoleName + ").\nPersonel ekranı henüz eklenmedi.",
+						"Bilgi",
+						MessageBoxButtons.OK,
+						MessageBoxIcon.Information);
+				}
 			}
 			catch (Exception ex)
 			{

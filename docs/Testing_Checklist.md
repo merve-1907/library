@@ -41,13 +41,9 @@ Bu belge, projeyi temiz kurduktan sonra ([Setup_Guide.pdf](./Setup_Guide.pdf)) u
 - [ ] **Şifre Görünürlüğü:** `Şifreyi Göster` onay kutusu maskeyi açıp kapatır.
 - [ ] **İlk Giriş Zorunlu Şifre Uyarısı:** `admin@isikun.edu.tr` (`123456`) ile girişte *"Güvenliğiniz için lütfen şifrenizi değiştiriniz."* uyarısı görünür ve `staffMainForm` doğrudan **Hesabım** sekmesinde açılır.
 
-### 2.2 Bireysel Kayıt (`RegisterForm`)
-- [ ] **Açılış:** `Hesabınız yok mu? Kayıt Ol` bağlantısı `RegisterForm` penceresini açar.
-- [ ] **Doğrulama:** Zorunlu alan boşsa, şifre 8 karakterden kısa / eksik karakter grubundaysa (büyük harf + küçük harf + rakam + `!@#$%^&*()-+`), veya şifre tekrarı uyuşmuyorsa kayıt engellenir.
-- [ ] **Alan Adı Kuralı Engeli (`sp_RegisterMember`):** `@gmail.com` veya izinli olmayan alan adıyla kayıt denendiğinde DB reddeder.
-- [ ] **Başarılı Öğrenci Kaydı:** `yeni.ogrenci@isik.edu.tr` ile `Kayıt Ol` çalışır, e-posta otomatik olarak giriş formuna taşınır; yeni kullanıcı `Ogrenci` (`RoleId=7`, `Lisans`) olarak giriş yapar.
-- [ ] **Başarılı Akademisyen Kaydı:** `yeni.hoca@isikun.edu.tr` ile kayıt yapıldığında otomatik `Akademisyen` (`RoleId=8`, `OgretimUyesi`) atanır.
-- [ ] **Mükerrer E-posta:** Aynı e-postayla ikinci kayıt denemesinde dostça hata mesajı gösterilir.
+### 2.2 Hesap Oluşturma Durumu (`SignInForm` / `Yonetici`)
+- [ ] **Giriş Ekranında Kayıt Bağlantısı Kapalı (`8324f0e`):** `SignInForm` üzerinde *Hesabınız yok mu? Kayıt Ol* bağlantısının görünmediğini/pasif olduğunu (`Visible = false`, `Enabled = false`) doğrulayın.
+- [ ] **Yönetici Tarafından Hesap Açma:** Yeni üye veya personel hesapları `admin@isikun.edu.tr` ile **Kullanıcılar & Kurallar → Yeni Kullanıcı Oluştur** üzerinden açılır (bkz. Bölüm 4.8). *(Not: `RegisterForm` ve `sp_RegisterMember` kod tabanında korunmaktadır, ancak giriş ekranından erişime kapalıdır.)*
 
 ### 2.3 Şifremi Unuttum (`ForgotPasswordForm`)
 - [ ] **Kod Gönder (`Kod Gönder`):** Geçersiz/kayıtsız e-posta reddedilir; kayıtlı hesapta onay sormadan 6 haneli demo kodu `lblCodeNotice` alanında gösterilir, `PasswordResetCodes` ve `MailQueue` (`SifreSifirlama`) tablolarına yazılır.

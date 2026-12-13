@@ -62,6 +62,7 @@
 			this.signInBtn.TabIndex = 2;
 			this.signInBtn.Text = "Giriş Yap";
 			this.signInBtn.UseVisualStyleBackColor = true;
+			this.signInBtn.Click += new System.EventHandler(this.signInBtn_Click);
 			// 
 			// label2
 			// 

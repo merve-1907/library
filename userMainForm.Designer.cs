@@ -107,6 +107,9 @@
 			this.lblSelectedListTitle = new System.Windows.Forms.Label();
 			this.tabRequests = new System.Windows.Forms.TabPage();
 			this.dgvMyRequests = new System.Windows.Forms.DataGridView();
+			this.pnlRequestsFooter = new System.Windows.Forms.Panel();
+			this.lblRequestsHint = new System.Windows.Forms.Label();
+			this.btnRemoveRequest = new System.Windows.Forms.Button();
 			this.pnlNewRequest = new System.Windows.Forms.Panel();
 			this.btnSubmitRequest = new System.Windows.Forms.Button();
 			this.txtReqJustification = new System.Windows.Forms.TextBox();
@@ -132,8 +135,6 @@
 			this.lblNewPassword = new System.Windows.Forms.Label();
 			this.txtNewPhone = new System.Windows.Forms.TextBox();
 			this.lblNewPhone = new System.Windows.Forms.Label();
-			this.txtNewEmail = new System.Windows.Forms.TextBox();
-			this.lblNewEmail = new System.Windows.Forms.Label();
 			this.txtCurrentPassword = new System.Windows.Forms.TextBox();
 			this.lblCurrentPassword = new System.Windows.Forms.Label();
 			this.lblUpdateCredsTitle = new System.Windows.Forms.Label();
@@ -183,6 +184,7 @@
 			this.pnlListItemsHeader.SuspendLayout();
 			this.tabRequests.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.dgvMyRequests)).BeginInit();
+			this.pnlRequestsFooter.SuspendLayout();
 			this.pnlNewRequest.SuspendLayout();
 			this.tabAccount.SuspendLayout();
 			this.pnlUpdateCredsCard.SuspendLayout();
@@ -1014,6 +1016,7 @@
 			// 
 			this.tabRequests.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(241)))), ((int)(((byte)(229)))));
 			this.tabRequests.Controls.Add(this.dgvMyRequests);
+			this.tabRequests.Controls.Add(this.pnlRequestsFooter);
 			this.tabRequests.Controls.Add(this.pnlNewRequest);
 			this.tabRequests.Location = new System.Drawing.Point(4, 22);
 			this.tabRequests.Name = "tabRequests";
@@ -1027,8 +1030,37 @@
 			this.dgvMyRequests.Dock = System.Windows.Forms.DockStyle.Fill;
 			this.dgvMyRequests.Location = new System.Drawing.Point(0, 212);
 			this.dgvMyRequests.Name = "dgvMyRequests";
-			this.dgvMyRequests.Size = new System.Drawing.Size(895, 388);
+			this.dgvMyRequests.Size = new System.Drawing.Size(895, 332);
 			this.dgvMyRequests.TabIndex = 1;
+			// 
+			// pnlRequestsFooter
+			// 
+			this.pnlRequestsFooter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(255)))), ((int)(((byte)(253)))), ((int)(((byte)(248)))));
+			this.pnlRequestsFooter.Controls.Add(this.lblRequestsHint);
+			this.pnlRequestsFooter.Controls.Add(this.btnRemoveRequest);
+			this.pnlRequestsFooter.Dock = System.Windows.Forms.DockStyle.Bottom;
+			this.pnlRequestsFooter.Location = new System.Drawing.Point(0, 544);
+			this.pnlRequestsFooter.Name = "pnlRequestsFooter";
+			this.pnlRequestsFooter.Size = new System.Drawing.Size(895, 56);
+			this.pnlRequestsFooter.TabIndex = 2;
+			// 
+			// lblRequestsHint
+			// 
+			this.lblRequestsHint.AutoSize = true;
+			this.lblRequestsHint.Location = new System.Drawing.Point(216, 21);
+			this.lblRequestsHint.Name = "lblRequestsHint";
+			this.lblRequestsHint.Size = new System.Drawing.Size(348, 13);
+			this.lblRequestsHint.TabIndex = 1;
+			this.lblRequestsHint.Text = "Yalnızca 'Beklemede' durumundaki kendi taleplerinizi silebilirsiniz.";
+			// 
+			// btnRemoveRequest
+			// 
+			this.btnRemoveRequest.Location = new System.Drawing.Point(14, 11);
+			this.btnRemoveRequest.Name = "btnRemoveRequest";
+			this.btnRemoveRequest.Size = new System.Drawing.Size(190, 34);
+			this.btnRemoveRequest.TabIndex = 0;
+			this.btnRemoveRequest.Text = "Seçili Talebi Sil";
+			this.btnRemoveRequest.Click += new System.EventHandler(this.btnRemoveRequest_Click);
 			// 
 			// pnlNewRequest
 			// 
@@ -1077,7 +1109,7 @@
 			this.lblReqJustification.Name = "lblReqJustification";
 			this.lblReqJustification.Size = new System.Drawing.Size(145, 13);
 			this.lblReqJustification.TabIndex = 11;
-			this.lblReqJustification.Text = "Talep Gerekçesi / Açıklama";
+			this.lblReqJustification.Text = "Talep Gerekçesi / Açıklama *";
 			// 
 			// cmbReqType
 			// 
@@ -1095,7 +1127,7 @@
 			this.lblReqType.Name = "lblReqType";
 			this.lblReqType.Size = new System.Drawing.Size(72, 13);
 			this.lblReqType.TabIndex = 9;
-			this.lblReqType.Text = "Önerilen Tür";
+			this.lblReqType.Text = "Önerilen Tür *";
 			// 
 			// txtReqIsbn
 			// 
@@ -1111,7 +1143,7 @@
 			this.lblReqIsbn.Name = "lblReqIsbn";
 			this.lblReqIsbn.Size = new System.Drawing.Size(68, 13);
 			this.lblReqIsbn.TabIndex = 7;
-			this.lblReqIsbn.Text = "ISBN / ISSN";
+			this.lblReqIsbn.Text = "ISBN / ISSN *";
 			// 
 			// txtReqPublisher
 			// 
@@ -1127,7 +1159,7 @@
 			this.lblReqPublisher.Name = "lblReqPublisher";
 			this.lblReqPublisher.Size = new System.Drawing.Size(48, 13);
 			this.lblReqPublisher.TabIndex = 5;
-			this.lblReqPublisher.Text = "Yayınevi";
+			this.lblReqPublisher.Text = "Yayınevi *";
 			// 
 			// txtReqAuthor
 			// 
@@ -1143,7 +1175,7 @@
 			this.lblReqAuthor.Name = "lblReqAuthor";
 			this.lblReqAuthor.Size = new System.Drawing.Size(34, 13);
 			this.lblReqAuthor.TabIndex = 3;
-			this.lblReqAuthor.Text = "Yazar";
+			this.lblReqAuthor.Text = "Yazar *";
 			// 
 			// txtReqTitle
 			// 
@@ -1192,8 +1224,6 @@
 			this.pnlUpdateCredsCard.Controls.Add(this.lblNewPassword);
 			this.pnlUpdateCredsCard.Controls.Add(this.txtNewPhone);
 			this.pnlUpdateCredsCard.Controls.Add(this.lblNewPhone);
-			this.pnlUpdateCredsCard.Controls.Add(this.txtNewEmail);
-			this.pnlUpdateCredsCard.Controls.Add(this.lblNewEmail);
 			this.pnlUpdateCredsCard.Controls.Add(this.txtCurrentPassword);
 			this.pnlUpdateCredsCard.Controls.Add(this.lblCurrentPassword);
 			this.pnlUpdateCredsCard.Controls.Add(this.lblUpdateCredsTitle);
@@ -1204,86 +1234,70 @@
 			// 
 			// btnUpdateAccount
 			// 
-			this.btnUpdateAccount.Location = new System.Drawing.Point(20, 372);
+			this.btnUpdateAccount.Location = new System.Drawing.Point(20, 318);
 			this.btnUpdateAccount.Name = "btnUpdateAccount";
 			this.btnUpdateAccount.Size = new System.Drawing.Size(442, 36);
-			this.btnUpdateAccount.TabIndex = 12;
+			this.btnUpdateAccount.TabIndex = 10;
 			this.btnUpdateAccount.Text = "Bilgileri Güncelle";
 			this.btnUpdateAccount.Click += new System.EventHandler(this.btnUpdateAccount_Click);
 			// 
 			// lblPasswordRuleHint
 			// 
-			this.lblPasswordRuleHint.Location = new System.Drawing.Point(20, 326);
+			this.lblPasswordRuleHint.Location = new System.Drawing.Point(20, 272);
 			this.lblPasswordRuleHint.Name = "lblPasswordRuleHint";
 			this.lblPasswordRuleHint.Size = new System.Drawing.Size(442, 34);
-			this.lblPasswordRuleHint.TabIndex = 11;
+			this.lblPasswordRuleHint.TabIndex = 9;
 			this.lblPasswordRuleHint.Text = "Yeni şifre en az 8 karakter; büyük harf, küçük harf, rakam ve özel karakter (!@#$%^&*()-+) içermelidir.";
 			// 
 			// txtNewPasswordConfirm
 			// 
-			this.txtNewPasswordConfirm.Location = new System.Drawing.Point(20, 292);
+			this.txtNewPasswordConfirm.Location = new System.Drawing.Point(20, 238);
 			this.txtNewPasswordConfirm.Name = "txtNewPasswordConfirm";
 			this.txtNewPasswordConfirm.Size = new System.Drawing.Size(442, 20);
-			this.txtNewPasswordConfirm.TabIndex = 10;
+			this.txtNewPasswordConfirm.TabIndex = 8;
 			this.txtNewPasswordConfirm.UseSystemPasswordChar = true;
 			// 
 			// lblNewPasswordConfirm
 			// 
 			this.lblNewPasswordConfirm.AutoSize = true;
-			this.lblNewPasswordConfirm.Location = new System.Drawing.Point(20, 272);
+			this.lblNewPasswordConfirm.Location = new System.Drawing.Point(20, 218);
 			this.lblNewPasswordConfirm.Name = "lblNewPasswordConfirm";
 			this.lblNewPasswordConfirm.Size = new System.Drawing.Size(112, 13);
-			this.lblNewPasswordConfirm.TabIndex = 9;
+			this.lblNewPasswordConfirm.TabIndex = 7;
 			this.lblNewPasswordConfirm.Text = "Yeni Şifre (Tekrar)";
 			// 
 			// txtNewPassword
 			// 
-			this.txtNewPassword.Location = new System.Drawing.Point(20, 240);
+			this.txtNewPassword.Location = new System.Drawing.Point(20, 186);
 			this.txtNewPassword.Name = "txtNewPassword";
 			this.txtNewPassword.Size = new System.Drawing.Size(442, 20);
-			this.txtNewPassword.TabIndex = 8;
+			this.txtNewPassword.TabIndex = 6;
 			this.txtNewPassword.UseSystemPasswordChar = true;
 			// 
 			// lblNewPassword
 			// 
 			this.lblNewPassword.AutoSize = true;
-			this.lblNewPassword.Location = new System.Drawing.Point(20, 220);
+			this.lblNewPassword.Location = new System.Drawing.Point(20, 166);
 			this.lblNewPassword.Name = "lblNewPassword";
 			this.lblNewPassword.Size = new System.Drawing.Size(172, 13);
-			this.lblNewPassword.TabIndex = 7;
+			this.lblNewPassword.TabIndex = 5;
 			this.lblNewPassword.Text = "Yeni Şifre (Değiştirmek için doldurun)";
 			// 
 			// txtNewPhone
 			// 
-			this.txtNewPhone.Location = new System.Drawing.Point(20, 188);
+			this.txtNewPhone.Location = new System.Drawing.Point(20, 134);
 			this.txtNewPhone.Name = "txtNewPhone";
 			this.txtNewPhone.Size = new System.Drawing.Size(442, 20);
-			this.txtNewPhone.TabIndex = 6;
+			this.txtNewPhone.TabIndex = 4;
 			// 
 			// lblNewPhone
 			// 
 			this.lblNewPhone.AutoSize = true;
-			this.lblNewPhone.Location = new System.Drawing.Point(20, 168);
+			this.lblNewPhone.Location = new System.Drawing.Point(20, 114);
 			this.lblNewPhone.Name = "lblNewPhone";
 			this.lblNewPhone.Size = new System.Drawing.Size(80, 13);
-			this.lblNewPhone.TabIndex = 5;
+			this.lblNewPhone.TabIndex = 3;
 			this.lblNewPhone.Text = "Yeni Telefon";
-			// 
-			// txtNewEmail
-			// 
-			this.txtNewEmail.Location = new System.Drawing.Point(20, 134);
-			this.txtNewEmail.Name = "txtNewEmail";
-			this.txtNewEmail.Size = new System.Drawing.Size(442, 20);
-			this.txtNewEmail.TabIndex = 4;
-			// 
-			// lblNewEmail
-			// 
-			this.lblNewEmail.AutoSize = true;
-			this.lblNewEmail.Location = new System.Drawing.Point(20, 114);
-			this.lblNewEmail.Name = "lblNewEmail";
-			this.lblNewEmail.Size = new System.Drawing.Size(188, 13);
-			this.lblNewEmail.TabIndex = 3;
-			this.lblNewEmail.Text = "Yeni E-posta (Değiştirmek için doldurun)";
 			// 
 			// txtCurrentPassword
 			// 
@@ -1309,7 +1323,7 @@
 			this.lblUpdateCredsTitle.Name = "lblUpdateCredsTitle";
 			this.lblUpdateCredsTitle.Size = new System.Drawing.Size(185, 13);
 			this.lblUpdateCredsTitle.TabIndex = 0;
-			this.lblUpdateCredsTitle.Text = "İletişim ve Şifre Güncelleme";
+			this.lblUpdateCredsTitle.Text = "Telefon ve Şifre Güncelleme";
 			// 
 			// pnlProfileCard
 			// 
@@ -1446,7 +1460,9 @@
 			this.pnlListItemsHeader.PerformLayout();
 			this.tabRequests.ResumeLayout(false);
 			((System.ComponentModel.ISupportInitialize)(this.dgvMyRequests)).EndInit();
-			this.pnlNewRequest.SuspendLayout();
+			this.pnlRequestsFooter.ResumeLayout(false);
+			this.pnlRequestsFooter.PerformLayout();
+			this.pnlNewRequest.ResumeLayout(false);
 			this.pnlNewRequest.PerformLayout();
 			this.tabAccount.ResumeLayout(false);
 			this.pnlUpdateCredsCard.ResumeLayout(false);
@@ -1553,6 +1569,9 @@
 		private System.Windows.Forms.TextBox txtReqJustification;
 		private System.Windows.Forms.Button btnSubmitRequest;
 		private System.Windows.Forms.DataGridView dgvMyRequests;
+		private System.Windows.Forms.Panel pnlRequestsFooter;
+		private System.Windows.Forms.Button btnRemoveRequest;
+		private System.Windows.Forms.Label lblRequestsHint;
 		private System.Windows.Forms.TabPage tabAccount;
 		private System.Windows.Forms.Panel pnlProfileCard;
 		private System.Windows.Forms.Label lblProfileCardTitle;
@@ -1566,8 +1585,6 @@
 		private System.Windows.Forms.Label lblUpdateCredsTitle;
 		private System.Windows.Forms.Label lblCurrentPassword;
 		private System.Windows.Forms.TextBox txtCurrentPassword;
-		private System.Windows.Forms.Label lblNewEmail;
-		private System.Windows.Forms.TextBox txtNewEmail;
 		private System.Windows.Forms.Label lblNewPhone;
 		private System.Windows.Forms.TextBox txtNewPhone;
 		private System.Windows.Forms.Label lblNewPassword;

@@ -92,10 +92,16 @@ Bu belge, projeyi temiz kurduktan sonra ([Setup_Guide.pdf](./Setup_Guide.pdf)) u
 - [ ] **Liste Oluştur / Kaynak Çıkar / Sil:** Yeni liste oluşturma çalışır; `Seçili Kaynağı Listeden Çıkar` ve `Listeyi Sil` işlemlerinde `ConfirmDanger` çıkar ve `Hayır` iptal eder. `Listeyi Sil` liste içi kayıtlarla (`ON DELETE CASCADE`) sorunsuz silinir.
 
 ### 3.6 Kaynak Talebi
-- [ ] **Talep Gönder (`Talep Gönder`):** Boş başlıkta uyarı verir; dolu talep oluşturulduğunda alttaki tabloda `Beklemede` durumuyla görünür.
+- [ ] **Zorunlu Alan Doğrulaması (`Talep Gönder`):** `Kaynak Adı`, `Yazar`, `Yayınevi`, `ISBN / ISSN` ve `Talep Gerekçesi / Açıklama` alanlarından herhangi biri boş bırakıldığında ilk eksik alana odaklanarak Türkçe uyarı verir.
+- [ ] **Başarılı Talep Oluşturma:** Tüm alanlar doldurulup gönderildiğinde alttaki tabloda `Beklemede` durumuyla görünür.
+- [ ] **Talep Silme (`Seçili Talebi Sil`):**
+  - Satır seçili değilse uyarı çıkar (onay sorulmaz).
+  - Durumu `Beklemede` olmayan (ör. `Onaylandi`, `Satinalmada`) talep seçildiğinde *"Yalnızca 'Beklemede' durumundaki kaynak talepleri silinebilir."* uyarısı ile engellenir.
+  - `Beklemede` durumundaki kendi talebi seçiliyse `ConfirmDanger` açılır (`Hayır` odaklı); onaylanınca kayıt tablodan silinir.
 
 ### 3.7 Hesabım & Çıkış Onayı
-- [ ] **Doğrulama:** Mevcut şifre boşsa veya yanlışsa güncelleme reddedilir; `@gmail.com` gibi kural dışı e-posta reddedilir; yeni şifreler uyuşmuyorsa uyarı verir.
+- [ ] **E-posta Değiştirme Kısıtı:** Üye `Hesabım` ekranında **Yeni E-posta** alanı görünmez (yalnızca telefon ve şifre güncellenebilir; yönetici olmayan hesaplar e-posta değiştiremez).
+- [ ] **Doğrulama:** Mevcut şifre boşsa veya yanlışsa güncelleme reddedilir; yeni şifreler uyuşmuyorsa veya şifre politikasına uymuyorsa uyarı verir.
 - [ ] **Güncelleme Onayı (`Bilgileri Güncelle`):** `ConfirmAction` açılır; onaylandıktan sonra yeni şifreyle çıkış yapıp tekrar giriş yapılabilir.
 - [ ] **Üye Çıkış Onayı (`Çıkış Yap`):** `ConfirmAction` penceresi açılır; `Hayır` oturumu açık tutar, `Evet` giriş ekranına döndürür.
 
@@ -167,6 +173,9 @@ Her personelle giriş yaparak **yalnızca** kendi yetkili sekmelerinin göründ�
 - [ ] **Gönderildi İşaretle (`ConfirmAction`):** Seçili bekleyen e-postayı `IsSent = 1` olarak işaretler.
 
 ### 4.10 Personel Hesabım & Çıkış (`StaffAccountControl`, `staffMainForm`)
+- [ ] **Rol Bazlı E-posta Alanı Kontrolü:**
+  - `admin@isikun.edu.tr` (`RoleId = 1`) ile girişte **Hesabım** kartında **Yeni E-posta** alanı görünür ve çalışır.
+  - Yönetici dışındaki personel hesaplarında (`referans`, `katalog`, `arsiv`, `ekaynak`, `satinalma` — `RoleId` `2`–`6`) **Yeni E-posta** alanı gizlidir; yalnızca telefon ve şifre güncellenebilir.
 - [ ] **Yönetici Şifre Değişimi:** `admin@isikun.edu.tr` ile şifre değiştirildiğinde (`ConfirmAction`) `MustChangePassword = 0` olur ve bir sonraki girişte şifre değiştirme uyarısı tekrar çıkmaz.
 - [ ] **Personel Çıkış Onayı:** `Çıkış Yap` tıklandığında `ConfirmAction` açılır; `Hayır` pencereyi açık tutar, `Evet` giriş ekranına döndürür.
 

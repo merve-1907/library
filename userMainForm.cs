@@ -102,7 +102,7 @@ namespace LibraryOtomation
 				pnlCatalogFilter, pnlCatalogActions, pnlLoanQuota, pnlLoansAction,
 				pnlReservationInfo, pnlReservationActions, pnlFineSummary,
 				pnlNewList, pnlListItemsHeader, pnlListItemsFooter,
-				pnlNewRequest, pnlProfileCard, pnlUpdateCredsCard
+				pnlNewRequest, pnlRequestsFooter, pnlProfileCard, pnlUpdateCredsCard
 			};
 			foreach (Panel card in cards)
 				UiTheme.StyleCard(card);
@@ -124,8 +124,8 @@ namespace LibraryOtomation
 				lblSearchKeyword, lblCategoryFilter, lblTypeFilter, lblQuickList,
 				lblCatalogDetail, lblLoanRuleSummary, lblLoansHint, lblReservationHint,
 				lblFineNote, lblNewList, lblReqTitle, lblReqAuthor, lblReqPublisher,
-				lblReqIsbn, lblReqType, lblReqJustification, lblCurrentPassword,
-				lblNewEmail, lblNewPhone, lblNewPassword, lblNewPasswordConfirm, lblPasswordRuleHint
+				lblReqIsbn, lblReqType, lblReqJustification, lblRequestsHint, lblCurrentPassword,
+				lblNewPhone, lblNewPassword, lblNewPasswordConfirm, lblPasswordRuleHint
 			};
 			foreach (Label lbl in mutedLabels)
 				lbl.ForeColor = UiTheme.InkMuted;
@@ -134,7 +134,7 @@ namespace LibraryOtomation
 			{
 				txtCatalogSearch, txtNewListName, txtReqTitle, txtReqAuthor,
 				txtReqPublisher, txtReqIsbn, txtReqJustification,
-				txtCurrentPassword, txtNewEmail, txtNewPhone, txtNewPassword, txtNewPasswordConfirm
+				txtCurrentPassword, txtNewPhone, txtNewPassword, txtNewPasswordConfirm
 			};
 			foreach (TextBox input in inputs)
 				UiTheme.StyleTextBox(input);
@@ -155,7 +155,7 @@ namespace LibraryOtomation
 			foreach (Button btn in secondaryButtons)
 				UiTheme.StyleSecondaryButton(btn);
 
-			Button[] dangerButtons = { btnCancelReservation, btnDeleteList, btnRemoveListItem };
+			Button[] dangerButtons = { btnCancelReservation, btnDeleteList, btnRemoveListItem, btnRemoveRequest };
 			foreach (Button btn in dangerButtons)
 				UiTheme.StyleDangerButton(btn);
 
@@ -851,11 +851,36 @@ namespace LibraryOtomation
 			}
 		}
 
+		private bool EnsureRequiredField(TextBox field, string fieldName)
+		{
+			if (!string.IsNullOrWhiteSpace(field.Text))
+				return true;
+
+			MessageBox.Show(fieldName + " alanı boş bırakılamaz.", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			field.Focus();
+			return false;
+		}
+
 		private void btnSubmitRequest_Click(object sender, EventArgs e)
 		{
+			if (!EnsureRequiredField(txtReqTitle, "Kaynak Adı")
+				|| !EnsureRequiredField(txtReqAuthor, "Yazar")
+				|| !EnsureRequiredField(txtReqPublisher, "Yayınevi")
+				|| !EnsureRequiredField(txtReqIsbn, "ISBN / ISSN")
+				|| !EnsureRequiredField(txtReqJustification, "Talep Gerekçesi / Açıklama"))
+			{
+				return;
+			}
+			if (cmbReqType.SelectedItem == null)
+			{
+				MessageBox.Show("Lütfen önerilen kaynak türünü seçiniz.", "Eksik Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				cmbReqType.Focus();
+				return;
+			}
+
 			try
 			{
-				string suggestedType = cmbReqType.SelectedItem != null ? cmbReqType.SelectedItem.ToString() : "Fiziksel";
+				string suggestedType = cmbReqType.SelectedItem.ToString();
 				DatabaseFunctions.CreateResourceRequest(
 					_user.UserId,
 					txtReqTitle.Text,
@@ -880,22 +905,46 @@ namespace LibraryOtomation
 			}
 		}
 
+		private void btnRemoveRequest_Click(object sender, EventArgs e)
+		{
+			DataRowView row = GetSelectedRow(dgvMyRequests);
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen silmek istediğiniz kaynak talebini seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string status = Convert.ToString(row["Status"]);
+			if (!string.Equals(status, "Beklemede", StringComparison.OrdinalIgnoreCase))
+			{
+				MessageBox.Show("Yalnızca 'Beklemede' durumundaki kaynak talepleri silinebilir.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmDanger("\"" + title + "\" kaynak talebini silmek istediğinize emin misiniz?", "Talep Silme Onayı"))
+				return;
+
+			try
+			{
+				DatabaseFunctions.DeleteResourceRequest(Convert.ToInt32(row["RequestId"]), _user.UserId);
+				LoadResourceRequests();
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(DatabaseFunctions.GetErrorMessage(ex), "Silme Hatası", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+		}
+
 		private void btnUpdateAccount_Click(object sender, EventArgs e)
 		{
 			string currentPassword = txtCurrentPassword.Text;
-			string newEmail = string.IsNullOrWhiteSpace(txtNewEmail.Text) ? null : txtNewEmail.Text.Trim();
 			string newPhone = string.IsNullOrWhiteSpace(txtNewPhone.Text) ? null : txtNewPhone.Text.Trim();
 			string newPassword = string.IsNullOrEmpty(txtNewPassword.Text) ? null : txtNewPassword.Text;
 
 			if (string.IsNullOrEmpty(currentPassword))
 			{
 				MessageBox.Show("Değişiklik yapmak için mevcut şifrenizi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				return;
-			}
-
-			if (newEmail != null && !_functions.isValidEmail(newEmail))
-			{
-				MessageBox.Show("Geçerli bir e-posta adresi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
 
@@ -921,15 +970,12 @@ namespace LibraryOtomation
 
 			try
 			{
-				DatabaseFunctions.UpdateAccountCredentials(_user.UserId, currentPassword, newEmail, newPassword, newPhone);
+				DatabaseFunctions.UpdateAccountCredentials(_user.UserId, currentPassword, null, newPassword, newPhone);
 
-				if (newEmail != null)
-					_user.Email = newEmail.ToLowerInvariant();
 				if (newPassword != null)
 					_user.MustChangePassword = false;
 
 				txtCurrentPassword.Clear();
-				txtNewEmail.Clear();
 				txtNewPassword.Clear();
 				txtNewPasswordConfirm.Clear();
 

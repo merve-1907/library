@@ -801,19 +801,14 @@ BEGIN
     DECLARE @FinalEmail NVARCHAR(150) = NULL;
     IF @NewEmail IS NOT NULL AND LTRIM(RTRIM(@NewEmail)) <> N''
     BEGIN
+        IF @RoleName <> N'Yonetici'
+            THROW 50047, N'Yalnizca yonetici hesaplari kendi e-posta adresini degistirebilir.', 1;
+
         SET @FinalEmail = LOWER(LTRIM(RTRIM(@NewEmail)));
         IF CHARINDEX(N'@', @FinalEmail) <= 1 THROW 50042, N'Gecerli bir e-posta adresi giriniz.', 1;
 
         IF EXISTS (SELECT 1 FROM dbo.Users WHERE Email = @FinalEmail AND UserId <> @UserId)
             THROW 50043, N'Bu e-posta adresi baska bir hesapta kullaniliyor.', 1;
-
-        IF @RoleName IN (N'Ogrenci', N'Akademisyen')
-        BEGIN
-            DECLARE @AtPos INT = CHARINDEX(N'@', @FinalEmail);
-            DECLARE @Domain NVARCHAR(100) = SUBSTRING(@FinalEmail, @AtPos, LEN(@FinalEmail) - @AtPos + 1);
-            IF NOT EXISTS (SELECT 1 FROM dbo.EmailDomainRules WHERE DomainName = @Domain AND IsActive = 1)
-                THROW 50044, N'Gecerli bir okul e-posta uzantisi giriniz.', 1;
-        END
     END
 
     UPDATE dbo.Users

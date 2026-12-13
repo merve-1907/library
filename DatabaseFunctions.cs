@@ -651,8 +651,24 @@ namespace LibraryOtomation
 		public static void CreateResourceRequest(int userId, string title, string author, string publisher, string isbnIssn, string suggestedType, string justification)
 		{
 			string trimmedTitle = (title ?? string.Empty).Trim();
+			string trimmedAuthor = (author ?? string.Empty).Trim();
+			string trimmedPublisher = (publisher ?? string.Empty).Trim();
+			string trimmedIsbn = (isbnIssn ?? string.Empty).Trim();
+			string trimmedJustification = (justification ?? string.Empty).Trim();
+			string trimmedType = (suggestedType ?? string.Empty).Trim();
+
 			if (string.IsNullOrEmpty(trimmedTitle))
 				throw new InvalidOperationException("Talep edilen kaynak adı boş olamaz.");
+			if (string.IsNullOrEmpty(trimmedAuthor))
+				throw new InvalidOperationException("Yazar bilgisi boş olamaz.");
+			if (string.IsNullOrEmpty(trimmedPublisher))
+				throw new InvalidOperationException("Yayınevi bilgisi boş olamaz.");
+			if (string.IsNullOrEmpty(trimmedIsbn))
+				throw new InvalidOperationException("ISBN / ISSN bilgisi boş olamaz.");
+			if (string.IsNullOrEmpty(trimmedType))
+				throw new InvalidOperationException("Önerilen kaynak türü seçilmelidir.");
+			if (string.IsNullOrEmpty(trimmedJustification))
+				throw new InvalidOperationException("Talep gerekçesi / açıklama boş olamaz.");
 
 			const string sql = @"INSERT INTO dbo.ResourceRequests
 								 (RequestedByUserId, Title, Author, Publisher, ISBN_ISSN, SuggestedType, Justification)
@@ -661,11 +677,60 @@ namespace LibraryOtomation
 			ExecuteNonQuery(sql,
 				Param("@RequestedByUserId", userId),
 				Param("@Title", trimmedTitle),
-				Param("@Author", string.IsNullOrWhiteSpace(author) ? null : author.Trim()),
-				Param("@Publisher", string.IsNullOrWhiteSpace(publisher) ? null : publisher.Trim()),
-				Param("@ISBN_ISSN", string.IsNullOrWhiteSpace(isbnIssn) ? null : isbnIssn.Trim()),
-				Param("@SuggestedType", string.IsNullOrWhiteSpace(suggestedType) ? "Fiziksel" : suggestedType.Trim()),
-				Param("@Justification", string.IsNullOrWhiteSpace(justification) ? null : justification.Trim()));
+				Param("@Author", trimmedAuthor),
+				Param("@Publisher", trimmedPublisher),
+				Param("@ISBN_ISSN", trimmedIsbn),
+				Param("@SuggestedType", trimmedType),
+				Param("@Justification", trimmedJustification));
+		}
+
+		/// <summary>Deletes a member's own resource request only while its status is Beklemede.</summary>
+		public static void DeleteResourceRequest(int requestId, int userId)
+		{
+			using (SqlConnection connection = GetConnection())
+			{
+				connection.Open();
+				using (SqlTransaction transaction = connection.BeginTransaction())
+				{
+					try
+					{
+						object statusObj;
+						using (SqlCommand selectCmd = new SqlCommand(
+							@"SELECT Status
+							  FROM dbo.ResourceRequests WITH (UPDLOCK, HOLDLOCK)
+							  WHERE RequestId = @RequestId AND RequestedByUserId = @UserId",
+							connection, transaction))
+						{
+							selectCmd.Parameters.Add(Param("@RequestId", requestId));
+							selectCmd.Parameters.Add(Param("@UserId", userId));
+							statusObj = selectCmd.ExecuteScalar();
+						}
+
+						if (statusObj == null || statusObj == DBNull.Value)
+							throw new InvalidOperationException("Silinecek kaynak talebi bulunamadı.");
+
+						if (Convert.ToString(statusObj) != "Beklemede")
+							throw new InvalidOperationException("Yalnızca 'Beklemede' durumundaki kaynak talepleri silinebilir.");
+
+						using (SqlCommand deleteCmd = new SqlCommand(
+							@"DELETE FROM dbo.ResourceRequests
+							  WHERE RequestId = @RequestId AND RequestedByUserId = @UserId",
+							connection, transaction))
+						{
+							deleteCmd.Parameters.Add(Param("@RequestId", requestId));
+							deleteCmd.Parameters.Add(Param("@UserId", userId));
+							deleteCmd.ExecuteNonQuery();
+						}
+
+						transaction.Commit();
+					}
+					catch
+					{
+						transaction.Rollback();
+						throw;
+					}
+				}
+			}
 		}
 
 		#endregion

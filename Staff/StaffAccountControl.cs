@@ -44,10 +44,37 @@ namespace LibraryOtomation.Staff
 			UiTheme.StylePrimaryButton(btnUpdateAccount);
 		}
 
+		private bool IsAdminUser
+		{
+			get { return _currentUser != null && _currentUser.RoleId == 1; }
+		}
+
 		public void InitializeModule(UserInfo currentUser)
 		{
 			_currentUser = currentUser;
+			ConfigureEmailChangeVisibility();
 			RefreshData();
+		}
+
+		private void ConfigureEmailChangeVisibility()
+		{
+			bool isAdmin = IsAdminUser;
+			lblNewEmail.Visible = isAdmin;
+			txtNewEmail.Visible = isAdmin;
+			if (!isAdmin)
+				txtNewEmail.Clear();
+
+			lblUpdateCredsTitle.Text = isAdmin ? "İletişim ve Şifre Güncelleme" : "Telefon ve Şifre Güncelleme";
+
+			int offset = isAdmin ? 0 : -54;
+			lblNewPhone.Top = 168 + offset;
+			txtNewPhone.Top = 188 + offset;
+			lblNewPassword.Top = 220 + offset;
+			txtNewPassword.Top = 240 + offset;
+			lblNewPasswordConfirm.Top = 272 + offset;
+			txtNewPasswordConfirm.Top = 292 + offset;
+			lblPasswordRuleHint.Top = 326 + offset;
+			btnUpdateAccount.Top = 372 + offset;
 		}
 
 		public void RefreshData()
@@ -72,7 +99,9 @@ namespace LibraryOtomation.Staff
 		private void btnUpdateAccount_Click(object sender, EventArgs e)
 		{
 			string currentPassword = txtCurrentPassword.Text;
-			string newEmail = string.IsNullOrWhiteSpace(txtNewEmail.Text) ? null : txtNewEmail.Text.Trim();
+			string newEmail = IsAdminUser && !string.IsNullOrWhiteSpace(txtNewEmail.Text)
+				? txtNewEmail.Text.Trim()
+				: null;
 			string newPhone = string.IsNullOrWhiteSpace(txtNewPhone.Text) ? null : txtNewPhone.Text.Trim();
 			string newPassword = string.IsNullOrEmpty(txtNewPassword.Text) ? null : txtNewPassword.Text;
 

@@ -66,10 +66,72 @@
       <DependentUpon>RegisterForm.cs</DependentUpon>
     </Compile>
     <Compile Include="DatabaseFunctions.cs" />
+    <Compile Include="DatabaseFunctions.Staff.cs" />
     <Compile Include="Functions.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="UiTheme.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="Staff\IStaffModule.cs" />
+    <Compile Include="Staff\StaffAccountControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffAccountControl.Designer.cs">
+      <DependentUpon>StaffAccountControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffArchiveControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffArchiveControl.Designer.cs">
+      <DependentUpon>StaffArchiveControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffCatalogControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffCatalogControl.Designer.cs">
+      <DependentUpon>StaffCatalogControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffDeskControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffDeskControl.Designer.cs">
+      <DependentUpon>StaffDeskControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffDeskSupportControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffDeskSupportControl.Designer.cs">
+      <DependentUpon>StaffDeskSupportControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffElectronicControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffElectronicControl.Designer.cs">
+      <DependentUpon>StaffElectronicControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffPurchasingControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffPurchasingControl.Designer.cs">
+      <DependentUpon>StaffPurchasingControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffReportsControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffReportsControl.Designer.cs">
+      <DependentUpon>StaffReportsControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Staff\StaffUsersRulesControl.cs">
+      <SubType>UserControl</SubType>
+    </Compile>
+    <Compile Include="Staff\StaffUsersRulesControl.Designer.cs">
+      <DependentUpon>StaffUsersRulesControl.cs</DependentUpon>
+    </Compile>
+    <Compile Include="staffMainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="staffMainForm.Designer.cs">
+      <DependentUpon>staffMainForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="userMainForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -94,6 +156,36 @@
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
     </Compile>
+    <EmbeddedResource Include="Staff\StaffAccountControl.resx">
+      <DependentUpon>StaffAccountControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffArchiveControl.resx">
+      <DependentUpon>StaffArchiveControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffCatalogControl.resx">
+      <DependentUpon>StaffCatalogControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffDeskControl.resx">
+      <DependentUpon>StaffDeskControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffDeskSupportControl.resx">
+      <DependentUpon>StaffDeskSupportControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffElectronicControl.resx">
+      <DependentUpon>StaffElectronicControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffPurchasingControl.resx">
+      <DependentUpon>StaffPurchasingControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffReportsControl.resx">
+      <DependentUpon>StaffReportsControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Staff\StaffUsersRulesControl.resx">
+      <DependentUpon>StaffUsersRulesControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="staffMainForm.resx">
+      <DependentUpon>staffMainForm.cs</DependentUpon>
+    </EmbeddedResource>
     <EmbeddedResource Include="userMainForm.resx">
       <DependentUpon>userMainForm.cs</DependentUpon>
     </EmbeddedResource>

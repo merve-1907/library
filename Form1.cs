@@ -45,12 +45,11 @@ namespace LibraryOtomation
 			passwordTxtBox.UseSystemPasswordChar = !togglePswVisibilityCheckBox.Checked;
 		}
 
-		private void OpenUserMainForm(UserInfo user)
+		private void OpenWorkspace(Form workspace, Func<bool> wasSignedOut)
 		{
-			userMainForm mainForm = new userMainForm(user);
-			mainForm.FormClosed += (s, args) =>
+			workspace.FormClosed += (s, args) =>
 			{
-				if (mainForm.SignedOut)
+				if (wasSignedOut())
 				{
 					passwordTxtBox.Clear();
 					this.Show();
@@ -62,12 +61,13 @@ namespace LibraryOtomation
 				}
 			};
 			this.Hide();
-			mainForm.Show();
+			workspace.Show();
 		}
 
 		private void signInAsGuestBtn_Click(object sender, EventArgs e)
 		{
-			OpenUserMainForm(null);
+			userMainForm guestForm = new userMainForm(null);
+			OpenWorkspace(guestForm, () => guestForm.SignedOut);
 		}
 
 		private void lnkRegister_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -127,16 +127,17 @@ namespace LibraryOtomation
 
 				if (user.RoleId == 7 || user.RoleId == 8)
 				{
-					OpenUserMainForm(user);
+					userMainForm memberForm = new userMainForm(user);
+					OpenWorkspace(memberForm, () => memberForm.SignedOut);
+				}
+				else if (user.RoleId >= 1 && user.RoleId <= 6)
+				{
+					staffMainForm staffForm = new staffMainForm(user);
+					OpenWorkspace(staffForm, () => staffForm.SignedOut);
 				}
 				else
 				{
-					// TODO: open role-specific staff/admin form once created
-					MessageBox.Show(
-						"Giriş başarılı: " + user.FullName + " (" + user.RoleName + ").\nPersonel ekranı henüz eklenmedi.",
-						"Bilgi",
-						MessageBoxButtons.OK,
-						MessageBoxIcon.Information);
+					MessageBox.Show("Tanımsız kullanıcı rolü: " + user.RoleName, "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				}
 			}
 			catch (Exception ex)

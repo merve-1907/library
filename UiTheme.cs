@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Data;
 using System.Drawing;
 using System.Reflection;
 using System.Windows.Forms;
@@ -224,6 +226,59 @@ namespace LibraryOtomation
 			{
 				page.BackColor = ParchmentBg;
 				page.ForeColor = InkDark;
+			}
+		}
+
+		public sealed class ColumnSpec
+		{
+			public string Name { get; set; }
+			public string Header { get; set; }
+			public float Weight { get; set; }
+			public string Format { get; set; }
+
+			public ColumnSpec(string name, string header, float weight = 100F, string format = null)
+			{
+				Name = name;
+				Header = header;
+				Weight = weight;
+				Format = format;
+			}
+		}
+
+		public static DataRowView GetSelectedRow(DataGridView grid)
+		{
+			if (grid == null || grid.CurrentRow == null)
+				return null;
+			return grid.CurrentRow.DataBoundItem as DataRowView;
+		}
+
+		public static void ConfigureColumns(DataGridView grid, ColumnSpec[] specs)
+		{
+			if (grid == null || grid.Columns.Count == 0 || specs == null)
+				return;
+
+			HashSet<string> visibleNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+			for (int i = 0; i < specs.Length; i++)
+				visibleNames.Add(specs[i].Name);
+
+			foreach (DataGridViewColumn col in grid.Columns)
+			{
+				if (!visibleNames.Contains(col.Name))
+					col.Visible = false;
+			}
+
+			for (int i = 0; i < specs.Length; i++)
+			{
+				ColumnSpec spec = specs[i];
+				DataGridViewColumn col = grid.Columns[spec.Name];
+				if (col == null) continue;
+
+				col.Visible = true;
+				col.HeaderText = spec.Header;
+				col.DisplayIndex = i;
+				col.FillWeight = spec.Weight;
+				if (!string.IsNullOrEmpty(spec.Format))
+					col.DefaultCellStyle.Format = spec.Format;
 			}
 		}
 	}

@@ -25,7 +25,7 @@ namespace LibraryOtomation
 	/// All database connection and query code lives here.
 	/// Every method opens and closes its own connection and uses parameterized SQL.
 	/// </summary>
-	internal static class DatabaseFunctions
+	internal static partial class DatabaseFunctions
 	{
 		private const string ConnectionStringName = "LibraryDb";
 
@@ -735,6 +735,12 @@ namespace LibraryOtomation
 
 				if (Array.IndexOf(ConnectionErrorNumbers, sqlEx.Number) >= 0)
 					return "Veritabanına bağlanılamadı. SQL Server'ın çalıştığından ve App.config içindeki bağlantı ayarlarının doğru olduğundan emin olun.";
+
+				if (sqlEx.Number == 2627 || sqlEx.Number == 2601)
+					return "Bu benzersiz kayıt değeri (ör. e-posta, barkod, arşiv kodu veya ad) sistemde zaten mevcut.";
+
+				if (sqlEx.Number == 547)
+					return "Bu kayıt başka kayıtlarla (ödünç, rezervasyon, kopya veya kural) ilişkili olduğu için işlem gerçekleştirilemedi.";
 
 				return "Veritabanı hatası: " + sqlEx.Message;
 			}

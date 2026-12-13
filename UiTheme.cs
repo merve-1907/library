@@ -154,6 +154,16 @@ namespace LibraryOtomation
 			comboBox.FlatStyle = FlatStyle.Flat;
 		}
 
+		public static void StyleLinkLabel(LinkLabel link)
+		{
+			if (link == null) return;
+			link.Font = BodyFont;
+			link.LinkColor = WarmCedar;
+			link.ActiveLinkColor = CedarHover;
+			link.VisitedLinkColor = WarmCedar;
+			link.LinkBehavior = LinkBehavior.HoverUnderline;
+		}
+
 		public static void StyleGrid(DataGridView grid)
 		{
 			if (grid == null) return;

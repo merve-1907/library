@@ -32,6 +32,8 @@ namespace LibraryOtomation
 			UiTheme.StyleTextBox(passwordTxtBox);
 			UiTheme.StylePrimaryButton(signInBtn);
 			UiTheme.StyleSecondaryButton(signInAsGuestBtn);
+			UiTheme.StyleLinkLabel(lnkRegister);
+			UiTheme.StyleLinkLabel(lnkForgotPassword);
 		}
 
 		private void label1_Click(object sender, EventArgs e)
@@ -66,6 +68,32 @@ namespace LibraryOtomation
 		private void signInAsGuestBtn_Click(object sender, EventArgs e)
 		{
 			OpenUserMainForm(null);
+		}
+
+		private void lnkRegister_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+		{
+			using (RegisterForm registerForm = new RegisterForm())
+			{
+				if (registerForm.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(registerForm.RegisteredEmail))
+				{
+					emailTxtBox.Text = registerForm.RegisteredEmail;
+					passwordTxtBox.Clear();
+					passwordTxtBox.Focus();
+				}
+			}
+		}
+
+		private void lnkForgotPassword_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
+		{
+			using (ForgotPasswordForm forgotForm = new ForgotPasswordForm(emailTxtBox.Text.Trim()))
+			{
+				if (forgotForm.ShowDialog(this) == DialogResult.OK && !string.IsNullOrEmpty(forgotForm.ResetEmail))
+				{
+					emailTxtBox.Text = forgotForm.ResetEmail;
+					passwordTxtBox.Clear();
+					passwordTxtBox.Focus();
+				}
+			}
 		}
 
 		private void signInBtn_Click(object sender, EventArgs e)

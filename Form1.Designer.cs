@@ -40,6 +40,8 @@
 			this.lblAppTitle = new System.Windows.Forms.Label();
 			this.pnlLoginCard = new System.Windows.Forms.Panel();
 			this.lblCardTitle = new System.Windows.Forms.Label();
+			this.lnkRegister = new System.Windows.Forms.LinkLabel();
+			this.lnkForgotPassword = new System.Windows.Forms.LinkLabel();
 			this.pnlBanner.SuspendLayout();
 			this.pnlLoginCard.SuspendLayout();
 			this.SuspendLayout();
@@ -87,9 +89,11 @@
 			this.pnlLoginCard.Controls.Add(this.passwordTxtBox);
 			this.pnlLoginCard.Controls.Add(this.togglePswVisibilityCheckBox);
 			this.pnlLoginCard.Controls.Add(this.signInBtn);
+			this.pnlLoginCard.Controls.Add(this.lnkRegister);
+			this.pnlLoginCard.Controls.Add(this.lnkForgotPassword);
 			this.pnlLoginCard.Location = new System.Drawing.Point(45, 118);
 			this.pnlLoginCard.Name = "pnlLoginCard";
-			this.pnlLoginCard.Size = new System.Drawing.Size(410, 232);
+			this.pnlLoginCard.Size = new System.Drawing.Size(410, 258);
 			this.pnlLoginCard.TabIndex = 1;
 			// 
 			// lblCardTitle
@@ -166,9 +170,31 @@
 			this.signInBtn.UseVisualStyleBackColor = false;
 			this.signInBtn.Click += new System.EventHandler(this.signInBtn_Click);
 			// 
+			// lnkRegister
+			// 
+			this.lnkRegister.AutoSize = true;
+			this.lnkRegister.Location = new System.Drawing.Point(31, 224);
+			this.lnkRegister.Name = "lnkRegister";
+			this.lnkRegister.Size = new System.Drawing.Size(166, 13);
+			this.lnkRegister.TabIndex = 7;
+			this.lnkRegister.TabStop = true;
+			this.lnkRegister.Text = "Hesabınız yok mu? Kayıt Ol";
+			this.lnkRegister.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkRegister_LinkClicked);
+			// 
+			// lnkForgotPassword
+			// 
+			this.lnkForgotPassword.AutoSize = true;
+			this.lnkForgotPassword.Location = new System.Drawing.Point(274, 224);
+			this.lnkForgotPassword.Name = "lnkForgotPassword";
+			this.lnkForgotPassword.Size = new System.Drawing.Size(105, 13);
+			this.lnkForgotPassword.TabIndex = 8;
+			this.lnkForgotPassword.TabStop = true;
+			this.lnkForgotPassword.Text = "Şifremi Unuttum";
+			this.lnkForgotPassword.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkForgotPassword_LinkClicked);
+			// 
 			// signInAsGuestBtn
 			// 
-			this.signInAsGuestBtn.Location = new System.Drawing.Point(45, 368);
+			this.signInAsGuestBtn.Location = new System.Drawing.Point(45, 394);
 			this.signInAsGuestBtn.Name = "signInAsGuestBtn";
 			this.signInAsGuestBtn.Size = new System.Drawing.Size(410, 36);
 			this.signInAsGuestBtn.TabIndex = 2;
@@ -182,7 +208,7 @@
 			this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
 			this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
 			this.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(247)))), ((int)(((byte)(241)))), ((int)(((byte)(229)))));
-			this.ClientSize = new System.Drawing.Size(500, 434);
+			this.ClientSize = new System.Drawing.Size(500, 454);
 			this.Controls.Add(this.signInAsGuestBtn);
 			this.Controls.Add(this.pnlLoginCard);
 			this.Controls.Add(this.pnlBanner);
@@ -213,5 +239,7 @@
 		private System.Windows.Forms.Label lblAppTitle;
 		private System.Windows.Forms.Panel pnlLoginCard;
 		private System.Windows.Forms.Label lblCardTitle;
+		private System.Windows.Forms.LinkLabel lnkRegister;
+		private System.Windows.Forms.LinkLabel lnkForgotPassword;
 	}
 }

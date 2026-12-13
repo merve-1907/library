@@ -672,6 +672,37 @@ namespace LibraryOtomation
 
 		#region Lookups / maintenance
 
+		/// <summary>Returns active email domains that allow self-registration (e.g. @isik.edu.tr -&gt; Ogrenci).</summary>
+		public static DataTable GetAllowedSelfRegistrationDomains()
+		{
+			const string sql = @"SELECT d.DomainName, r.RoleName
+								 FROM dbo.EmailDomainRules d
+								 INNER JOIN dbo.Roles r ON d.DefaultRoleId = r.RoleId
+								 WHERE d.IsActive = 1 AND d.IsSelfRegistrationAllowed = 1
+								 ORDER BY d.DomainRuleId";
+			return ExecuteQuery(sql);
+		}
+
+		/// <summary>
+		/// Creates a timed reset code via sp_RequestPasswordReset and queues an email record in dbo.MailQueue.
+		/// </summary>
+		public static void RequestPasswordResetAndQueueMail(string email, string code, int validMinutes = 5)
+		{
+			RequestPasswordReset(email, code, validMinutes);
+
+			const string queueSql = @"INSERT INTO dbo.MailQueue (UserId, ToEmail, MailType, Subject, Body)
+									  SELECT UserId, Email, N'SifreSifirlama',
+											 N'Kütüphane Şifre Sıfırlama Kodu',
+											 N'Doğrulama kodunuz: ' + @Code + N' (Geçerlilik: ' + CAST(@ValidMinutes AS NVARCHAR(10)) + N' dakika)'
+									  FROM dbo.Users
+									  WHERE Email = @Email AND IsActive = 1";
+
+			ExecuteNonQuery(queueSql,
+				Param("@Email", NormalizeEmail(email)),
+				Param("@Code", code),
+				Param("@ValidMinutes", validMinutes));
+		}
+
 		public static DataTable GetRoles()
 		{
 			return ExecuteQuery("SELECT RoleId, RoleName, Description FROM dbo.Roles ORDER BY RoleId");

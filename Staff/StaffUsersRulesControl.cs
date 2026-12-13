@@ -259,6 +259,11 @@ namespace LibraryOtomation.Staff
 
 		private void btnCreateUser_Click(object sender, EventArgs e)
 		{
+			if (string.IsNullOrWhiteSpace(txtUserFullName.Text))
+			{
+				MessageBox.Show("Ad soyad zorunludur.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 			if (!_functions.isValidEmail(txtUserEmail.Text.Trim()))
 			{
 				MessageBox.Show("Geçerli bir e-posta adresi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -269,6 +274,14 @@ namespace LibraryOtomation.Staff
 				MessageBox.Show("Geçici şifre en az 8 karakter olmalı ve büyük harf, küçük harf, rakam ile özel karakter içermelidir.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
+
+			if (!UiTheme.ConfirmAction(
+				"Ad Soyad: " + txtUserFullName.Text.Trim() +
+				"\nE-posta: " + txtUserEmail.Text.Trim() +
+				"\nRol: " + cmbUserRole.Text +
+				"\n\nYeni kullanıcı hesabı oluşturulsun mu?",
+				"Kullanıcı Oluşturma Onayı"))
+				return;
 
 			try
 			{
@@ -292,13 +305,26 @@ namespace LibraryOtomation.Staff
 		private void btnUpdateUser_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvUsers);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz kullanıcıyı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			if (!_functions.isValidEmail(txtUserEmail.Text.Trim()))
 			{
 				MessageBox.Show("Geçerli bir e-posta adresi giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
+
+			string statusText = chkUserActive.Checked ? "Aktif" : "Pasif";
+			if (!UiTheme.ConfirmAction(
+				"E-posta: " + txtUserEmail.Text.Trim() +
+				"\nRol: " + cmbUserRole.Text +
+				"\nDurum: " + statusText +
+				"\n\nKullanıcı bilgilerini güncellemek istediğinize emin misiniz?",
+				"Kullanıcı Güncelleme Onayı"))
+				return;
 
 			try
 			{
@@ -321,13 +347,23 @@ namespace LibraryOtomation.Staff
 		private void btnResetUserPass_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvUsers);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen şifresini sıfırlamak istediğiniz kullanıcıyı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			if (!_functions.isValidPassword(txtTempPassword.Text))
 			{
 				MessageBox.Show("Yeni geçici şifre en az 8 karakter olmalı ve büyük harf, küçük harf, rakam ile özel karakter içermelidir.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
+
+			string userEmail = Convert.ToString(row["Email"]);
+			if (!UiTheme.ConfirmDanger(
+				userEmail + " kullanıcısının şifresi sıfırlanacak.\n\nDevam etmek istediğinize emin misiniz?",
+				"Kullanıcı Şifre Sıfırlama"))
+				return;
 
 			try
 			{
@@ -345,7 +381,11 @@ namespace LibraryOtomation.Staff
 		private void btnUpdateRule_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvMemberRules);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz üyelik kuralını seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			decimal fee;
 			if (!decimal.TryParse(txtRuleFee.Text.Trim().Replace(',', '.'), NumberStyles.Number, CultureInfo.InvariantCulture, out fee) || fee < 0)
@@ -353,6 +393,12 @@ namespace LibraryOtomation.Staff
 				MessageBox.Show("İşlem ücreti 0 veya pozitif bir sayı olmalıdır.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
+
+			string ruleName = Convert.ToString(row["RuleName"]);
+			if (!UiTheme.ConfirmAction(
+				"\"" + ruleName + "\" üyelik kuralı güncellenecek ve yeni sınırlar bu kuraldaki üyelere uygulanacaktır.\n\nDevam etmek istiyor musunuz?",
+				"Üyelik Kuralı Güncelleme"))
+				return;
 
 			try
 			{
@@ -396,7 +442,17 @@ namespace LibraryOtomation.Staff
 		private void btnUpdateDomain_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvDomains);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz alan adı kuralını seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string domainName = Convert.ToString(row["DomainName"]);
+			if (!UiTheme.ConfirmAction(
+				"\"" + domainName + "\" alan adı kuralı güncellensin mi?",
+				"Alan Adı Kuralı Güncelleme"))
+				return;
 
 			try
 			{

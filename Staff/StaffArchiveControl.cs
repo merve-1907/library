@@ -190,10 +190,18 @@ namespace LibraryOtomation.Staff
 		private void btnUpdate_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvArchive);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz arşiv kaydını seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			int? year;
 			if (!TryParseYear(out year) || cmbCategory.SelectedValue == null) return;
+
+			string label = Convert.ToString(row["ArchiveCode"]) + " - " + Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmAction("\"" + label + "\" arşiv kaydını güncellemek istediğinize emin misiniz?", "Arşiv Güncelleme Onayı"))
+				return;
 
 			string access = cmbAccess.SelectedItem != null ? cmbAccess.SelectedItem.ToString() : "Kutuphane Ici";
 			try
@@ -215,9 +223,14 @@ namespace LibraryOtomation.Staff
 		private void btnDelete_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvArchive);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen silmek istediğiniz arşiv kaydını seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
-			if (MessageBox.Show("Seçili arşiv kaydını silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+			string label = Convert.ToString(row["ArchiveCode"]) + " - " + Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmDanger("\"" + label + "\" arşiv kaydını silmek istediğinize emin misiniz?", "Arşiv Silme Onayı"))
 				return;
 
 			try

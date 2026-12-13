@@ -166,6 +166,13 @@ namespace LibraryOtomation.Staff
 			}
 
 			int fineId = Convert.ToInt32(row["FineId"]);
+			string reader = Convert.ToString(row["FullName"]);
+			decimal amount = row["Amount"] == DBNull.Value ? 0m : Convert.ToDecimal(row["Amount"]);
+			if (!UiTheme.ConfirmAction(
+				reader + " adlı üyenin " + amount.ToString("N2") + " TL tutarındaki cezasını ödendi olarak işaretlemek istediğinize emin misiniz?",
+				"Ceza Tahsilat Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.MarkFinePaid(fineId);
@@ -180,6 +187,11 @@ namespace LibraryOtomation.Staff
 
 		private void btnExpireReady_Click(object sender, EventArgs e)
 		{
+			if (!UiTheme.ConfirmDanger(
+				"Teslim alma süresi dolmuş tüm hazır rezervasyonlar iptal edilip kopya durumları güncellenecektir.\n\nDevam etmek istediğinize emin misiniz?",
+				"Süresi Dolan Rezervasyonlar"))
+				return;
+
 			try
 			{
 				int count = DatabaseFunctions.ExpireOverdueReadyReservations();
@@ -203,6 +215,14 @@ namespace LibraryOtomation.Staff
 
 			int reportId = Convert.ToInt32(row["DamageReportId"]);
 			string newStatus = cmbResolvedStatus.SelectedItem != null ? cmbResolvedStatus.SelectedItem.ToString() : "Rafta";
+			string barcode = Convert.ToString(row["Barcode"]);
+			string title = Convert.ToString(row["Title"]);
+			string prompt = "\"" + title + "\" (Barkod: " + barcode + ") hasar raporu çözümlenecek ve kopya durumu \"" + newStatus + "\" olarak güncellenecektir.";
+			bool confirmed = string.Equals(newStatus, "Kayip", StringComparison.OrdinalIgnoreCase)
+				? UiTheme.ConfirmDanger(prompt + "\n\nKopya kayıp durumuna geçirilecektir. Emin misiniz?", "Hasar Çözümleme Onayı")
+				: UiTheme.ConfirmAction(prompt + "\n\nDevam etmek istiyor musunuz?", "Hasar Çözümleme Onayı");
+			if (!confirmed)
+				return;
 
 			try
 			{

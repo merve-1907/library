@@ -281,5 +281,25 @@ namespace LibraryOtomation
 					col.DefaultCellStyle.Format = spec.Format;
 			}
 		}
+
+		public static bool ConfirmAction(string message, string title = "Onay")
+		{
+			return Confirm(message, title, MessageBoxIcon.Question);
+		}
+
+		public static bool ConfirmDanger(string message, string title = "Dikkat")
+		{
+			return Confirm(message, title, MessageBoxIcon.Warning);
+		}
+
+		private static bool Confirm(string message, string title, MessageBoxIcon icon)
+		{
+			return MessageBox.Show(
+				message,
+				title,
+				MessageBoxButtons.YesNo,
+				icon,
+				MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+		}
 	}
 }

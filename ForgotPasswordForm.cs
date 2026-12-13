@@ -139,6 +139,9 @@ namespace LibraryOtomation
 				return;
 			}
 
+			if (!UiTheme.ConfirmAction(email.ToLowerInvariant() + " hesabının şifresini sıfırlamak istediğinize emin misiniz?", "Şifre Sıfırlama Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.ResetPasswordByCode(email, code, newPassword);

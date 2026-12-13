@@ -100,6 +100,12 @@ namespace LibraryOtomation.Staff
 				}
 			}
 
+			string confirmMsg = newPassword != null
+				? "Hesap bilgilerinizi ve şifrenizi güncellemek istediğinize emin misiniz?"
+				: "Hesap bilgilerinizi güncellemek istediğinize emin misiniz?";
+			if (!UiTheme.ConfirmAction(confirmMsg, "Hesap Güncelleme Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.UpdateAccountCredentials(_currentUser.UserId, currentPassword, newEmail, newPassword, newPhone);

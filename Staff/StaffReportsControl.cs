@@ -92,6 +92,11 @@ namespace LibraryOtomation.Staff
 
 		private void btnRunNotifications_Click(object sender, EventArgs e)
 		{
+			if (!UiTheme.ConfirmAction(
+				"Bildirim kuyruğu çalıştırılacak: teslim tarihi yaklaşan/gecikmiş ödünçler için e-posta oluşturulacak ve kayıp süresi dolan kopyalar güncellenecektir.\n\nDevam etmek istiyor musunuz?",
+				"Bildirim Kuyruğu Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.ProcessNotificationsAndLostItems();
@@ -107,7 +112,18 @@ namespace LibraryOtomation.Staff
 		private void btnMarkSent_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvMailQueue);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen gönderildi işaretlenecek e-posta kaydını seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string toEmail = Convert.ToString(row["ToEmail"]);
+			string subject = Convert.ToString(row["Subject"]);
+			if (!UiTheme.ConfirmAction(
+				"Alıcı: " + toEmail + "\nKonu: " + subject + "\n\nBu e-posta kaydını gönderildi olarak işaretlemek istediğinize emin misiniz?",
+				"Bildirim Onayı"))
+				return;
 
 			try
 			{

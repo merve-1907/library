@@ -240,6 +240,9 @@ namespace LibraryOtomation
 
 		private void btnLogout_Click(object sender, EventArgs e)
 		{
+			if (!UiTheme.ConfirmAction("Personel oturumunuzu kapatıp giriş ekranına dönmek istediğinize emin misiniz?", "Çıkış Onayı"))
+				return;
+
 			SignedOut = true;
 			Close();
 		}

@@ -279,6 +279,9 @@ namespace LibraryOtomation
 
 		private void btnLogout_Click(object sender, EventArgs e)
 		{
+			if (!IsGuest && !UiTheme.ConfirmAction("Oturumunuzu kapatıp giriş ekranına dönmek istediğinize emin misiniz?", "Çıkış Onayı"))
+				return;
+
 			SignedOut = true;
 			Close();
 		}
@@ -731,6 +734,11 @@ namespace LibraryOtomation
 			}
 
 			int loanId = Convert.ToInt32(row["LoanId"]);
+			string title = Convert.ToString(row["Title"]);
+			string barcode = Convert.ToString(row["Barcode"]);
+			if (!UiTheme.ConfirmAction("\"" + title + "\" (Barkod: " + barcode + ") kaydının ödünç süresini uzatmak istediğinize emin misiniz?", "Süre Uzatma Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.RenewLoan(loanId, _user.UserId);
@@ -754,6 +762,10 @@ namespace LibraryOtomation
 			}
 
 			int reservationId = Convert.ToInt32(row["ReservationId"]);
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmDanger("\"" + title + "\" rezervasyonunu iptal etmek istediğinize emin misiniz?", "Rezervasyon İptal Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.CancelReservation(reservationId, _user.UserId);
@@ -791,7 +803,7 @@ namespace LibraryOtomation
 			}
 
 			string listName = Convert.ToString(row["ListName"]);
-			if (MessageBox.Show("\"" + listName + "\" listesini silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+			if (!UiTheme.ConfirmDanger("\"" + listName + "\" listesini silmek istediğinize emin misiniz?", "Liste Silme Onayı"))
 				return;
 
 			try
@@ -819,6 +831,14 @@ namespace LibraryOtomation
 				MessageBox.Show("Listeden çıkarmak istediğiniz kaynağı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
+
+			string itemTitle = Convert.ToString(row["Title"]);
+			DataRowView selectedList = GetSelectedRow(dgvReadingLists);
+			string listPrompt = selectedList != null
+				? "\"" + Convert.ToString(selectedList["ListName"]) + "\" listesinden \"" + itemTitle + "\" kaynağını çıkarmak istediğinize emin misiniz?"
+				: "\"" + itemTitle + "\" kaynağını listeden çıkarmak istediğinize emin misiniz?";
+			if (!UiTheme.ConfirmDanger(listPrompt, "Kaynak Çıkarma Onayı"))
+				return;
 
 			try
 			{
@@ -892,6 +912,12 @@ namespace LibraryOtomation
 					return;
 				}
 			}
+
+			string confirmMsg = newPassword != null
+				? "Hesap bilgilerinizi ve şifrenizi güncellemek istediğinize emin misiniz?"
+				: "Hesap bilgilerinizi güncellemek istediğinize emin misiniz?";
+			if (!UiTheme.ConfirmAction(confirmMsg, "Hesap Güncelleme Onayı"))
+				return;
 
 			try
 			{

@@ -131,7 +131,19 @@ namespace LibraryOtomation.Staff
 		private void SetSelectedRequestStatus(string status)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvRequests);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen işlem yapmak istediğiniz talebi seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string title = Convert.ToString(row["Title"]);
+			bool isReject = string.Equals(status, "Reddedildi", StringComparison.OrdinalIgnoreCase);
+			bool confirmed = isReject
+				? UiTheme.ConfirmDanger("\"" + title + "\" kaynak talebini reddetmek istediğinize emin misiniz?", "Talep Reddetme Onayı")
+				: UiTheme.ConfirmAction("\"" + title + "\" kaynak talebini onaylamak istediğinize emin misiniz?", "Talep Onayı");
+			if (!confirmed)
+				return;
 
 			try
 			{
@@ -173,6 +185,19 @@ namespace LibraryOtomation.Staff
 				MessageBox.Show("Birim fiyat 0 veya pozitif bir sayı olmalıdır.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				return;
 			}
+			if (string.IsNullOrWhiteSpace(txtOrderTitle.Text) || string.IsNullOrWhiteSpace(txtSupplier.Text))
+			{
+				MessageBox.Show("Lütfen kaynak adı ve tedarikçi bilgisini giriniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			int qty = (int)nudOrderQty.Value;
+			decimal total = qty * unitPrice;
+			if (!UiTheme.ConfirmAction(
+				"Kaynak: " + txtOrderTitle.Text.Trim() + "\nTedarikçi: " + txtSupplier.Text.Trim() +
+				"\nAdet: " + qty + "  |  Toplam: " + total.ToString("N2") + " TL\n\nSatın alma siparişi oluşturulsun mu?",
+				"Sipariş Oluşturma Onayı"))
+				return;
 
 			try
 			{
@@ -203,7 +228,19 @@ namespace LibraryOtomation.Staff
 		private void SetSelectedOrderStatus(string status)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvOrders);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen işlem yapmak istediğiniz siparişi seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string title = Convert.ToString(row["ResourceTitle"]);
+			bool isCancel = string.Equals(status, "Iptal", StringComparison.OrdinalIgnoreCase);
+			bool confirmed = isCancel
+				? UiTheme.ConfirmDanger("\"" + title + "\" siparişini iptal etmek istediğinize emin misiniz?", "Sipariş İptal Onayı")
+				: UiTheme.ConfirmAction("\"" + title + "\" siparişini teslim alındı olarak işaretlemek (ve bağlı talebi tamamlamak) istediğinize emin misiniz?", "Teslim Alma Onayı");
+			if (!confirmed)
+				return;
 
 			try
 			{

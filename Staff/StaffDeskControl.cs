@@ -206,6 +206,12 @@ namespace LibraryOtomation.Staff
 			}
 
 			int memberId = Convert.ToInt32(cmbMembers.SelectedValue);
+			string memberText = cmbMembers.Text;
+			if (!UiTheme.ConfirmAction(
+				"Barkod: " + barcode + "\nÜye: " + memberText + "\n\nBu kopyayı ödünç vermek istediğinize emin misiniz?",
+				"Ödünç Verme Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.CreateLoan(barcode, memberId, _currentUser.UserId);
@@ -243,6 +249,15 @@ namespace LibraryOtomation.Staff
 			int loanId = Convert.ToInt32(row["LoanId"]);
 			bool damaged = chkReturnDamaged.Checked;
 			string note = damaged && !string.IsNullOrWhiteSpace(txtDamageNote.Text) ? txtDamageNote.Text.Trim() : null;
+			string title = Convert.ToString(row["Title"]);
+			string barcode = Convert.ToString(row["Barcode"]);
+			string reader = Convert.ToString(row["FullName"]);
+			string prompt = "\"" + title + "\" (Barkod: " + barcode + ", Okuyucu: " + reader + ") kaydı için iade alınacak.";
+			bool confirmed = damaged
+				? UiTheme.ConfirmDanger(prompt + "\n\nDİKKAT: Hasarlı iade olarak işaretlenecektir. Devam etmek istiyor musunuz?", "Hasarlı İade Onayı")
+				: UiTheme.ConfirmAction(prompt + "\n\nİade işlemini onaylıyor musunuz?", "İade Onayı");
+			if (!confirmed)
+				return;
 
 			try
 			{
@@ -268,6 +283,14 @@ namespace LibraryOtomation.Staff
 			}
 
 			int loanId = Convert.ToInt32(row["LoanId"]);
+			string title = Convert.ToString(row["Title"]);
+			string barcode = Convert.ToString(row["Barcode"]);
+			string reader = Convert.ToString(row["FullName"]);
+			if (!UiTheme.ConfirmDanger(
+				"\"" + title + "\" (Barkod: " + barcode + ", Okuyucu: " + reader + ") ödünç kaydı geri çağrılacak ve bildirim kuyruğuna e-posta eklenecektir.\n\nDevam etmek istediğinize emin misiniz?",
+				"Geri Çağırma Onayı"))
+				return;
+
 			try
 			{
 				DatabaseFunctions.RecallLoan(loanId);

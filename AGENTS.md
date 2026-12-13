@@ -40,6 +40,7 @@ All colors, fonts, and control styles are centralized in [`UiTheme.cs`](./UiThem
    - Multi-section forms use a left `WalnutDark` sidebar (`Width ~ 225px`) + top `CreamCard` header bar (`Height ~ 58px`) + `ParchmentBg` content area with a `TabControl`. Keep tab headers visible in Designer and hide them at runtime with `UiTheme.HideTabHeaders(tabControl)`.
 2. **Language:** All user-facing UI labels, button texts, grid column headers, and error messages must be in **Turkish**.
 3. **Standard Styling Calls:** Always style buttons (`StylePrimaryButton`, `StyleSecondaryButton`, `StyleDangerButton`, `StyleSidebarButton`), links (`StyleLinkLabel`), grids (`StyleGrid`), cards (`StyleCard`), and inputs (`StyleTextBox`, `StyleComboBox`) through `UiTheme`.
+4. **Confirmation Dialogs:** Use `UiTheme.ConfirmAction` (standard important actions) and `UiTheme.ConfirmDanger` (deletes, recalls, rejections, bulk expirations, resets, damaged returns) after validating inputs and grid selections. Never place raw `MessageBoxButtons.YesNo` calls in Forms or `UserControl`s; both helpers default to `MessageBoxDefaultButton.Button2` (`Hayır`).
 
 ## 4. Technical & Database Rules
 

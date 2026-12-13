@@ -303,12 +303,20 @@ namespace LibraryOtomation.Staff
 		private void btnUpdateResource_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvResources);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz kaynağı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			int? year;
 			decimal price;
 			if (!TryParseResourceNumbers(out year, out price)) return;
 			if (cmbResCategory.SelectedValue == null) return;
+
+			string currentTitle = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmAction("\"" + currentTitle + "\" kaynak bilgilerini güncellemek istediğinize emin misiniz?", "Kaynak Güncelleme Onayı"))
+				return;
 
 			try
 			{
@@ -328,9 +336,14 @@ namespace LibraryOtomation.Staff
 		private void btnDeleteResource_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvResources);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen silmek istediğiniz kaynağı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
-			if (MessageBox.Show("Seçili kaynağı silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmDanger("\"" + title + "\" kaynağını silmek istediğinize emin misiniz?", "Kaynak Silme Onayı"))
 				return;
 
 			try
@@ -371,11 +384,19 @@ namespace LibraryOtomation.Staff
 		private void btnUpdateCopy_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvCopies);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz kopyayı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			int copyId = Convert.ToInt32(row["CopyId"]);
+			string barcode = Convert.ToString(row["Barcode"]);
 			string kind = cmbCopyKind.SelectedItem != null ? cmbCopyKind.SelectedItem.ToString() : "Kitap";
 			string status = cmbCopyStatus.SelectedItem != null ? cmbCopyStatus.SelectedItem.ToString() : "Rafta";
+
+			if (!UiTheme.ConfirmAction("Barkod \"" + barcode + "\" kopya bilgilerini güncellemek istediğinize emin misiniz?", "Kopya Güncelleme Onayı"))
+				return;
 
 			try
 			{
@@ -392,9 +413,14 @@ namespace LibraryOtomation.Staff
 		private void btnDeleteCopy_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvCopies);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen silmek istediğiniz kopyayı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
-			if (MessageBox.Show("Seçili kopyayı silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+			string barcode = Convert.ToString(row["Barcode"]);
+			if (!UiTheme.ConfirmDanger("Barkod \"" + barcode + "\" kopyasını silmek istediğinize emin misiniz?", "Kopya Silme Onayı"))
 				return;
 
 			try

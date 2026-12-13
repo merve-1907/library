@@ -185,10 +185,18 @@ namespace LibraryOtomation.Staff
 		private void btnUpdate_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvElectronic);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen güncellemek istediğiniz elektronik kaynağı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			int? year;
 			if (!TryParseYear(out year) || cmbCategory.SelectedValue == null) return;
+
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmAction("\"" + title + "\" elektronik kaynağını güncellemek istediğinize emin misiniz?", "E-Kaynak Güncelleme Onayı"))
+				return;
 
 			string subType = cmbSubType.SelectedItem != null ? cmbSubType.SelectedItem.ToString() : "E-Kitap";
 			try
@@ -209,9 +217,14 @@ namespace LibraryOtomation.Staff
 		private void btnDelete_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvElectronic);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen silmek istediğiniz elektronik kaynağı seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
-			if (MessageBox.Show("Seçili elektronik kaynağı silmek istediğinize emin misiniz?", "Onay", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmDanger("\"" + title + "\" elektronik kaynağını silmek istediğinize emin misiniz?", "E-Kaynak Silme Onayı"))
 				return;
 
 			try

@@ -6,6 +6,7 @@ namespace LibraryOtomation.Staff
 {
 	public partial class StaffDeskSupportControl : UserControl, IStaffModule
 	{
+		private UserInfo _currentUser;
 		private bool _isInitializing;
 
 		public StaffDeskSupportControl()
@@ -35,6 +36,9 @@ namespace LibraryOtomation.Staff
 
 			UiTheme.StylePrimaryButton(btnMarkFinePaid);
 			UiTheme.StylePrimaryButton(btnResolveDamage);
+			UiTheme.StylePrimaryButton(btnApproveReservation);
+			UiTheme.StylePrimaryButton(btnHandoverReservation);
+			UiTheme.StyleDangerButton(btnCancelReservation);
 			UiTheme.StyleSecondaryButton(btnExpireReady);
 
 			DataGridView[] grids = { dgvFines, dgvReservations, dgvDamage, dgvRequestsReadOnly };
@@ -44,6 +48,7 @@ namespace LibraryOtomation.Staff
 
 		public void InitializeModule(UserInfo currentUser)
 		{
+			_currentUser = currentUser;
 			_isInitializing = true;
 			try
 			{
@@ -178,6 +183,133 @@ namespace LibraryOtomation.Staff
 				DatabaseFunctions.MarkFinePaid(fineId);
 				LoadFines();
 				MessageBox.Show("Ceza tahsil edildi olarak işaretlendi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(DatabaseFunctions.GetErrorMessage(ex), "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+		}
+
+		private void btnApproveReservation_Click(object sender, EventArgs e)
+		{
+			DataRowView row = UiTheme.GetSelectedRow(dgvReservations);
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen onaylanacak rezervasyonu seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string status = Convert.ToString(row["Status"]);
+			if (!string.Equals(status, "Beklemede", StringComparison.OrdinalIgnoreCase))
+			{
+				MessageBox.Show("Yalnızca 'Beklemede' durumundaki rezervasyonlar onaylanıp kopya ayrılabilir.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return;
+			}
+
+			int reservationId = Convert.ToInt32(row["ReservationId"]);
+			string fullName = Convert.ToString(row["FullName"]);
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmAction(
+				fullName + " adlı üyenin \"" + title + "\" rezervasyonunu onaylayıp raftaki uygun bir kopyayı bankoda ayırmak istiyor musunuz?",
+				"Rezervasyon Onayı"))
+				return;
+
+			try
+			{
+				string barcode = DatabaseFunctions.PreparePendingReservation(reservationId);
+				LoadReservations();
+				MessageBox.Show(
+					"Rezervasyon onaylandı. " + barcode + " barkodlu kopya üye adına 2 gün süreyle ayrıldı ve bilgilendirme e-postası kuyruğa eklendi.",
+					"Başarılı",
+					MessageBoxButtons.OK,
+					MessageBoxIcon.Information);
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(DatabaseFunctions.GetErrorMessage(ex), "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+		}
+
+		private void btnHandoverReservation_Click(object sender, EventArgs e)
+		{
+			DataRowView row = UiTheme.GetSelectedRow(dgvReservations);
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen ödünç teslim edilecek rezervasyonu seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			if (_currentUser == null)
+			{
+				MessageBox.Show("Oturum açmış personel bilgisi bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string status = Convert.ToString(row["Status"]);
+			if (!string.Equals(status, "Hazir", StringComparison.OrdinalIgnoreCase))
+			{
+				MessageBox.Show("Yalnızca 'Hazir' durumundaki (kopyası ayrılmış) rezervasyonlar ödünç teslim edilebilir.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return;
+			}
+
+			string barcode = Convert.ToString(row["AssignedBarcode"]);
+			if (string.IsNullOrWhiteSpace(barcode))
+			{
+				MessageBox.Show("Bu rezervasyona atanmış bir kopya barkodu bulunamadı.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			int userId = Convert.ToInt32(row["UserId"]);
+			string fullName = Convert.ToString(row["FullName"]);
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmAction(
+				fullName + " adlı üyeye \"" + title + "\" (Barkod: " + barcode + ") kaynağını ödünç olarak teslim etmek istediğinize emin misiniz?",
+				"Rezervasyon Teslim Onayı"))
+				return;
+
+			try
+			{
+				DatabaseFunctions.CreateLoan(barcode, userId, _currentUser.UserId);
+				LoadReservations();
+				MessageBox.Show("\"" + title + "\" (" + barcode + ") ödünç olarak teslim edildi ve rezervasyon tamamlandı.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show(DatabaseFunctions.GetErrorMessage(ex), "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			}
+		}
+
+		private void btnCancelReservation_Click(object sender, EventArgs e)
+		{
+			DataRowView row = UiTheme.GetSelectedRow(dgvReservations);
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen iptal edilecek rezervasyonu seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string status = Convert.ToString(row["Status"]);
+			if (!string.Equals(status, "Beklemede", StringComparison.OrdinalIgnoreCase) &&
+				!string.Equals(status, "Hazir", StringComparison.OrdinalIgnoreCase))
+			{
+				MessageBox.Show("Yalnızca 'Beklemede' veya 'Hazir' durumundaki rezervasyonlar iptal edilebilir.", "Bilgi", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return;
+			}
+
+			int reservationId = Convert.ToInt32(row["ReservationId"]);
+			int userId = Convert.ToInt32(row["UserId"]);
+			string fullName = Convert.ToString(row["FullName"]);
+			string title = Convert.ToString(row["Title"]);
+			if (!UiTheme.ConfirmDanger(
+				fullName + " adlı üyenin \"" + title + "\" rezervasyonunu iptal etmek istediğinize emin misiniz?\n\nAyrılmış bir kopya varsa rafa iade edilecek veya sıradaki üyeye aktarılacaktır.",
+				"Rezervasyon İptal Onayı"))
+				return;
+
+			try
+			{
+				DatabaseFunctions.CancelReservation(reservationId, userId);
+				LoadReservations();
+				MessageBox.Show("Rezervasyon iptal edildi.", "Başarılı", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			}
 			catch (Exception ex)
 			{

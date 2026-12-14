@@ -116,25 +116,21 @@ namespace LibraryOtomation.Staff
 		{
 			if (_activeLoansTable == null) return;
 
-			DataView view = _activeLoansTable.DefaultView;
-			string keyword = (txtLoanFilter.Text ?? string.Empty).Trim().Replace("'", "''");
-			string filter = string.Empty;
-
-			if (!string.IsNullOrEmpty(keyword))
-			{
-				filter = string.Format(
-					"(Title LIKE '%{0}%' OR Barcode LIKE '%{0}%' OR FullName LIKE '%{0}%' OR Email LIKE '%{0}%')",
-					keyword);
-			}
+			DataTable filtered = DatabaseFunctions.FilterByFuzzySearch(
+				_activeLoansTable, txtLoanFilter.Text, "Title", "Barcode", "FullName", "Email");
 
 			if (chkOverdueOnly.Checked)
 			{
-				string overdueClause = "OverdueDays > 0";
-				filter = string.IsNullOrEmpty(filter) ? overdueClause : filter + " AND " + overdueClause;
+				DataTable overdueOnly = filtered.Clone();
+				foreach (DataRow row in filtered.Rows)
+				{
+					if (row["OverdueDays"] != DBNull.Value && Convert.ToInt32(row["OverdueDays"]) > 0)
+						overdueOnly.ImportRow(row);
+				}
+				filtered = overdueOnly;
 			}
 
-			view.RowFilter = filter;
-			dgvActiveLoans.DataSource = view;
+			dgvActiveLoans.DataSource = filtered;
 
 			UiTheme.ConfigureColumns(dgvActiveLoans, new[]
 			{

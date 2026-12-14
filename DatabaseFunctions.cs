@@ -1,7 +1,9 @@
 using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -258,18 +260,14 @@ namespace LibraryOtomation
 			return SearchCatalog(keyword, null, null);
 		}
 
-		/// <summary>Searches catalog with optional category and resource-type filters.</summary>
+		/// <summary>Searches catalog with optional category, resource-type, and Turkish-aware fuzzy keyword filters.</summary>
 		public static DataTable SearchCatalog(string keyword, int? categoryId, string resourceType)
 		{
 			const string sql = @"SELECT * FROM dbo.vw_CatalogSearch
-								 WHERE (@Keyword = N''
-									OR Title LIKE @Pattern OR Author LIKE @Pattern OR Publisher LIKE @Pattern
-									OR ISBN_ISSN LIKE @Pattern OR Barcode LIKE @Pattern)
-								   AND (@CategoryId IS NULL OR CategoryId = @CategoryId)
+								 WHERE (@CategoryId IS NULL OR CategoryId = @CategoryId)
 								   AND (@ResourceType IS NULL OR ResourceType = @ResourceType)
 								 ORDER BY Title";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
 			string normalizedType = string.IsNullOrWhiteSpace(resourceType) ? null : resourceType.Trim();
 
 			SqlParameter categoryParam = new SqlParameter("@CategoryId", SqlDbType.Int);
@@ -278,11 +276,8 @@ namespace LibraryOtomation
 			SqlParameter typeParam = new SqlParameter("@ResourceType", SqlDbType.NVarChar, 30);
 			typeParam.Value = normalizedType != null ? (object)normalizedType : DBNull.Value;
 
-			return ExecuteQuery(sql,
-				Param("@Keyword", trimmed),
-				Param("@Pattern", "%" + trimmed + "%"),
-				categoryParam,
-				typeParam);
+			DataTable table = ExecuteQuery(sql, categoryParam, typeParam);
+			return FilterByFuzzySearch(table, keyword, "Title", "Author", "Publisher", "ISBN_ISSN", "Barcode", "CategoryName", "ArchiveCode");
 		}
 
 		/// <summary>Returns detailed profile and MemberRules limits for the given user.</summary>
@@ -782,6 +777,261 @@ namespace LibraryOtomation
 		public static void ProcessNotificationsAndLostItems()
 		{
 			ExecuteStoredProcedureNonQuery("dbo.sp_ProcessNotificationsAndLostItems");
+		}
+
+		#endregion
+
+		#region Search helpers
+
+		private static readonly char[] SearchWordSeparators =
+		{
+			' ', '\t', '\r', '\n', '-', '_', '.', ',', ':', ';', '/', '\\', '(', ')', '[', ']', '\'', '"'
+		};
+
+		private sealed class RankedSearchRow
+		{
+			public int Score { get; set; }
+			public int Index { get; set; }
+			public DataRow Row { get; set; }
+		}
+
+		/// <summary>
+		/// Filters and ranks rows using Turkish character folding (ç->c, ğ->g, ı/İ->i, ö->o, ş->s, ü->u)
+		/// plus Damerau-Levenshtein typo tolerance across words and prefixes.
+		/// </summary>
+		internal static DataTable FilterByFuzzySearch(DataTable source, string keyword, params string[] columns)
+		{
+			if (source == null || columns == null || columns.Length == 0)
+				return source;
+
+			string foldedQuery = NormalizeSearchText(keyword);
+			if (string.IsNullOrEmpty(foldedQuery))
+				return source;
+
+			string[] queryTokens = foldedQuery.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries);
+			if (queryTokens.Length == 0)
+				return source;
+
+			List<RankedSearchRow> matches = new List<RankedSearchRow>();
+			for (int i = 0; i < source.Rows.Count; i++)
+			{
+				DataRow row = source.Rows[i];
+				int score = ScoreRowMatch(row, foldedQuery, queryTokens, columns);
+				if (score >= 0)
+					matches.Add(new RankedSearchRow { Score = score, Index = i, Row = row });
+			}
+
+			matches.Sort((a, b) =>
+			{
+				int cmp = a.Score.CompareTo(b.Score);
+				return cmp != 0 ? cmp : a.Index.CompareTo(b.Index);
+			});
+
+			DataTable filtered = source.Clone();
+			foreach (RankedSearchRow item in matches)
+				filtered.ImportRow(item.Row);
+
+			return filtered;
+		}
+
+		internal static string NormalizeSearchText(string input)
+		{
+			if (string.IsNullOrWhiteSpace(input))
+				return string.Empty;
+
+			string decomposed = input.Normalize(NormalizationForm.FormD);
+			StringBuilder builder = new StringBuilder(decomposed.Length);
+			bool prevSpace = true;
+
+			foreach (char c in decomposed)
+			{
+				if (CharUnicodeInfo.GetUnicodeCategory(c) == UnicodeCategory.NonSpacingMark)
+					continue;
+
+				char folded;
+				switch (c)
+				{
+					case 'Ç': case 'ç': folded = 'c'; break;
+					case 'Ğ': case 'ğ': folded = 'g'; break;
+					case 'İ': case 'I': case 'ı': case 'i': folded = 'i'; break;
+					case 'Ö': case 'ö': folded = 'o'; break;
+					case 'Ş': case 'ş': folded = 's'; break;
+					case 'Ü': case 'ü': folded = 'u'; break;
+					default: folded = char.ToLowerInvariant(c); break;
+				}
+
+				if (char.IsWhiteSpace(folded))
+				{
+					if (!prevSpace)
+					{
+						builder.Append(' ');
+						prevSpace = true;
+					}
+				}
+				else
+				{
+					builder.Append(folded);
+					prevSpace = false;
+				}
+			}
+
+			int len = builder.Length;
+			if (len > 0 && builder[len - 1] == ' ')
+				builder.Length = len - 1;
+
+			return builder.ToString();
+		}
+
+		private sealed class SearchFieldEntry
+		{
+			public int ColumnIndex { get; set; }
+			public string Text { get; set; }
+			public string[] Words { get; set; }
+		}
+
+		private static int ScoreRowMatch(DataRow row, string foldedQuery, string[] queryTokens, string[] columns)
+		{
+			List<SearchFieldEntry> fields = new List<SearchFieldEntry>(columns.Length);
+
+			for (int colIndex = 0; colIndex < columns.Length; colIndex++)
+			{
+				string col = columns[colIndex];
+				if (!row.Table.Columns.Contains(col) || row[col] == DBNull.Value)
+					continue;
+
+				string normalized = NormalizeSearchText(Convert.ToString(row[col]));
+				if (string.IsNullOrEmpty(normalized))
+					continue;
+
+				string[] words = normalized.Split(SearchWordSeparators, StringSplitOptions.RemoveEmptyEntries);
+				if (normalized == foldedQuery)
+					return colIndex;
+
+				if (normalized.IndexOf(foldedQuery, StringComparison.Ordinal) >= 0)
+					return 10 + colIndex;
+
+				fields.Add(new SearchFieldEntry
+				{
+					ColumnIndex = colIndex,
+					Text = normalized,
+					Words = words
+				});
+			}
+
+			if (fields.Count == 0)
+				return -1;
+
+			int totalScore = 100;
+			foreach (string token in queryTokens)
+			{
+				int bestTokenScore = ScoreTokenAgainstFields(token, fields);
+				if (bestTokenScore < 0)
+					return -1;
+				totalScore += bestTokenScore;
+			}
+
+			return totalScore;
+		}
+
+		private static int ScoreTokenAgainstFields(string token, List<SearchFieldEntry> fields)
+		{
+			int best = int.MaxValue;
+			int maxEdits = token.Length <= 2 ? 0 : (token.Length <= 5 ? 1 : 2);
+
+			foreach (SearchFieldEntry field in fields)
+			{
+				foreach (string word in field.Words)
+				{
+					if (word == token)
+					{
+						int exactScore = field.ColumnIndex;
+						if (exactScore < best)
+							best = exactScore;
+					}
+				}
+
+				if (field.Text.IndexOf(token, StringComparison.Ordinal) >= 0)
+				{
+					int subScore = 20 + field.ColumnIndex;
+					if (subScore < best)
+						best = subScore;
+					continue;
+				}
+
+				if (maxEdits == 0)
+					continue;
+
+				foreach (string word in field.Words)
+				{
+					if (word.Length < 3 || word.Length < token.Length - maxEdits)
+						continue;
+
+					if (Math.Abs(word.Length - token.Length) <= maxEdits)
+					{
+						int d = ComputeDamerauLevenshtein(token, word, maxEdits);
+						if (d <= maxEdits)
+						{
+							int fuzzyScore = (d * 100) + field.ColumnIndex;
+							if (fuzzyScore < best)
+								best = fuzzyScore;
+						}
+					}
+
+					// Check prefix slices only for 4+ char queries matching longer Turkish suffixed words (e.g. "algritma" -> "algoritmalara")
+					if (token.Length >= 4 && word.Length > token.Length)
+					{
+						int maxSlice = Math.Min(word.Length, token.Length + maxEdits);
+						for (int sliceLen = Math.Max(4, token.Length - 1); sliceLen <= maxSlice; sliceLen++)
+						{
+							int d = ComputeDamerauLevenshtein(token, word.Substring(0, sliceLen), maxEdits);
+							if (d <= maxEdits)
+							{
+								int sliceScore = (d * 100) + 30 + field.ColumnIndex;
+								if (sliceScore < best)
+									best = sliceScore;
+							}
+						}
+					}
+				}
+			}
+
+			return best < int.MaxValue ? best : -1;
+		}
+
+		private static int ComputeDamerauLevenshtein(string a, string b, int maxDistance)
+		{
+			int n = a.Length;
+			int m = b.Length;
+			if (Math.Abs(n - m) > maxDistance)
+				return maxDistance + 1;
+
+			int[,] d = new int[n + 1, m + 1];
+			for (int i = 0; i <= n; i++) d[i, 0] = i;
+			for (int j = 0; j <= m; j++) d[0, j] = j;
+
+			for (int i = 1; i <= n; i++)
+			{
+				int rowMin = int.MaxValue;
+				for (int j = 1; j <= m; j++)
+				{
+					int cost = a[i - 1] == b[j - 1] ? 0 : 1;
+					int min = Math.Min(
+						Math.Min(d[i - 1, j] + 1, d[i, j - 1] + 1),
+						d[i - 1, j - 1] + cost);
+
+					if (i > 1 && j > 1 && a[i - 1] == b[j - 2] && a[i - 2] == b[j - 1])
+						min = Math.Min(min, d[i - 2, j - 2] + 1);
+
+					d[i, j] = min;
+					if (min < rowMin)
+						rowMin = min;
+				}
+
+				if (rowMin > maxDistance)
+					return maxDistance + 1;
+			}
+
+			return d[n, m];
 		}
 
 		#endregion

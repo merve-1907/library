@@ -1,9 +1,9 @@
-/* ============================================================================
-   Kutuphane Otomasyonu - Tam Sistem ve Test Verisi Tohumlayicisi (02_seed.sql)
-   Onkosul  : Oncelikle 01_schema.sql betigi calistirilmis olmalidir.
-   Ozellik  : Tek basina calisir ve tekrar calistirmaya uygundur (idempotent).
-   Hesaplar : Yonetici -> admin@isikun.edu.tr / 123456 (Ilk giriste sifre degisimi)
-              Diger 8 demo hesap (ogrenci, akademisyen, personel) -> Test1234!
+﻿/* ============================================================================
+   Kütüphane Otomasyonu - Tam Sistem ve Test Verisi Tohumlayıcısı (02_seed.sql)
+   Önkoşul  : Öncelikle 01_schema.sql betiği çalıştırılmış olmalıdır.
+   Özellik  : Tek başına çalışır ve tekrar çalıştırmaya uygundur (idempotent).
+   Hesaplar : Yönetici -> admin@isikun.edu.tr / 123456 (İlk girişte şifre değişimi)
+              Diğer 8 demo hesap (öğrenci, akademisyen, personel) -> Test1234!
    ============================================================================ */
 
 USE [KutuphaneOtomasyonu_Yeni];
@@ -20,31 +20,31 @@ BEGIN TRY
     BEGIN TRANSACTION;
 
     /* ========================================================================
-       1. ZORUNLU SISTEM ROLLERI (RoleId 1..8 uygulama yonlendirmesiyle eslesir)
+       1. ZORUNLU SİSTEM ROLLERİ (RoleId 1..8 uygulama yönlendirmesiyle eşleşir)
        ======================================================================== */
     SET IDENTITY_INSERT [dbo].[Roles] ON;
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 1)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (1, N'Yonetici', N'Personel/rol yonetimi, uyelik kurallari, genel raporlar ve sistem ayarlari');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (1, N'Yonetici', N'Personel/rol yönetimi, üyelik kuralları, genel raporlar ve sistem ayarları');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 2)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (2, N'Referans', N'Banko / Referans: odunc verme, iade, uzatma, hasar, rezervasyon ve istek listeleme');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (2, N'Referans', N'Banko / Referans: ödünç verme, iade, uzatma, hasar, rezervasyon ve istek listeleme');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 3)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (3, N'Katalogcu', N'Fiziksel kaynak ve barkod/raf kaydi, guncelleme ve silme');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (3, N'Katalogcu', N'Fiziksel kaynak ve barkod/raf kaydı, güncelleme ve silme');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 4)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (4, N'Arsivci', N'Kurumsal belgeler ve arsiv kayitlari ekleme, guncelleme ve silme');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (4, N'Arsivci', N'Kurumsal belgeler ve arşiv kayıtları ekleme, güncelleme ve silme');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 5)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (5, N'ElektronikKaynaklar', N'E-kitap, e-dergi, veritabani ve sureli dijital kaynak yonetimi');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (5, N'ElektronikKaynaklar', N'E-kitap, e-dergi, veritabanı ve süreli dijital kaynak yönetimi');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 6)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (6, N'SatinAlma', N'Talep edilen kaynaklarin yayinevi/tedarikci ile satin alma sureci');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (6, N'SatinAlma', N'Talep edilen kaynakların yayınevi/tedarikçi ile satın alma süreci');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 7)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (7, N'Ogrenci', N'Ogrenci hesabi (@isik.edu.tr)');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (7, N'Ogrenci', N'Öğrenci hesabı (@isik.edu.tr)');
     IF NOT EXISTS (SELECT 1 FROM dbo.Roles WHERE RoleId = 8)
-        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (8, N'Akademisyen', N'Akademisyen hesabi (@isikun.edu.tr)');
+        INSERT INTO dbo.Roles (RoleId, RoleName, Description) VALUES (8, N'Akademisyen', N'Akademisyen hesabı (@isikun.edu.tr)');
 
     SET IDENTITY_INSERT [dbo].[Roles] OFF;
 
     /* ========================================================================
-       2. UYELIK KURALLARI (MemberRuleId 1..6)
+       2. ÜYELİK KURALLARI (MemberRuleId 1..6)
        ======================================================================== */
     SET IDENTITY_INSERT [dbo].[MemberRules] ON;
 
@@ -81,18 +81,18 @@ BEGIN TRY
         VALUES (N'@isikun.edu.tr', 8, 3, 1, 1);
 
     /* ========================================================================
-       4. VARSAYILAN YONETICI + 8 TEST KULLANICISI
+       4. VARSAYILAN YÖNETİCİ + 8 TEST KULLANICISI
        ======================================================================== */
     DECLARE @AdminPasswordHash NVARCHAR(256) = CONVERT(NVARCHAR(256), HASHBYTES('SHA2_256', N'123456'), 2);
     DECLARE @TestPasswordHash  NVARCHAR(256) = CONVERT(NVARCHAR(256), HASHBYTES('SHA2_256', N'Test1234!'), 2);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'admin@isikun.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
-        VALUES (N'Sistem Yoneticisi', N'admin@isikun.edu.tr', @AdminPasswordHash, N'ADM-001', N'02120000000', 1, 5, 1, 1);
+        VALUES (N'Sistem Yöneticisi', N'admin@isikun.edu.tr', @AdminPasswordHash, N'ADM-001', N'02120000000', 1, 5, 1, 1);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'ayse.yilmaz@isik.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
-        VALUES (N'Ayse Yilmaz', N'ayse.yilmaz@isik.edu.tr', @TestPasswordHash, N'2023CS104', N'05321112233', 7, 1, 1, 0);
+        VALUES (N'Ayşe Yılmaz', N'ayse.yilmaz@isik.edu.tr', @TestPasswordHash, N'2023CS104', N'05321112233', 7, 1, 1, 0);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'mehmet.demir@isik.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
@@ -104,11 +104,11 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'referans@isikun.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
-        VALUES (N'Canan Ozturk', N'referans@isikun.edu.tr', @TestPasswordHash, N'PRS-201', N'02120000201', 2, 5, 1, 0);
+        VALUES (N'Canan Öztürk', N'referans@isikun.edu.tr', @TestPasswordHash, N'PRS-201', N'02120000201', 2, 5, 1, 0);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'katalog@isikun.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
-        VALUES (N'Emre Sahin', N'katalog@isikun.edu.tr', @TestPasswordHash, N'PRS-301', N'02120000301', 3, 5, 1, 0);
+        VALUES (N'Emre Şahin', N'katalog@isikun.edu.tr', @TestPasswordHash, N'PRS-301', N'02120000301', 3, 5, 1, 0);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'arsiv@isikun.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
@@ -116,11 +116,11 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'ekaynak@isikun.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
-        VALUES (N'Burak Celik', N'ekaynak@isikun.edu.tr', @TestPasswordHash, N'PRS-501', N'02120000501', 5, 5, 1, 0);
+        VALUES (N'Burak Çelik', N'ekaynak@isikun.edu.tr', @TestPasswordHash, N'PRS-501', N'02120000501', 5, 5, 1, 0);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Users WHERE Email = N'satinalma@isikun.edu.tr')
         INSERT INTO dbo.Users (FullName, Email, PasswordHash, StudentOrStaffNo, Phone, RoleId, MemberRuleId, IsActive, MustChangePassword)
-        VALUES (N'Deniz Koc', N'satinalma@isikun.edu.tr', @TestPasswordHash, N'PRS-601', N'02120000601', 6, 5, 1, 0);
+        VALUES (N'Deniz Koç', N'satinalma@isikun.edu.tr', @TestPasswordHash, N'PRS-601', N'02120000601', 6, 5, 1, 0);
 
     DECLARE @AdminId     INT = (SELECT UserId FROM dbo.Users WHERE Email = N'admin@isikun.edu.tr');
     DECLARE @AyseId      INT = (SELECT UserId FROM dbo.Users WHERE Email = N'ayse.yilmaz@isik.edu.tr');
@@ -130,134 +130,134 @@ BEGIN TRY
     DECLARE @SatinAlmaId INT = (SELECT UserId FROM dbo.Users WHERE Email = N'satinalma@isikun.edu.tr');
 
     /* ========================================================================
-       5. KATEGORILER (4 Ana + 3 Alt/Ek Kategori)
+       5. KATEGORİLER (4 Ana + 3 Alt/Ek Kategori)
        ======================================================================== */
-    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Bilgisayar ve Yazilim')
-        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Bilgisayar ve Yazilim', NULL);
-    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Muhendislik ve Temel Bilimler')
-        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Muhendislik ve Temel Bilimler', NULL);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Bilgisayar ve Yazılım')
+        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Bilgisayar ve Yazılım', NULL);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Mühendislik ve Temel Bilimler')
+        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Mühendislik ve Temel Bilimler', NULL);
     IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Sosyal Bilimler ve Tarih')
         INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Sosyal Bilimler ve Tarih', NULL);
-    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Kurumsal Arsiv ve Sureli Yayinlar')
-        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Kurumsal Arsiv ve Sureli Yayinlar', NULL);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Kurumsal Arşiv ve Süreli Yayınlar')
+        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Kurumsal Arşiv ve Süreli Yayınlar', NULL);
 
-    DECLARE @CatBilgisayar INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Bilgisayar ve Yazilim');
-    DECLARE @CatMuh        INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Muhendislik ve Temel Bilimler');
+    DECLARE @CatBilgisayar INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Bilgisayar ve Yazılım');
+    DECLARE @CatMuh        INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Mühendislik ve Temel Bilimler');
     DECLARE @CatSosyal     INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Sosyal Bilimler ve Tarih');
-    DECLARE @CatArsiv      INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Kurumsal Arsiv ve Sureli Yayinlar');
+    DECLARE @CatArsiv      INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Kurumsal Arşiv ve Süreli Yayınlar');
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Yapay Zeka ve Veri Bilimi')
         INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Yapay Zeka ve Veri Bilimi', @CatBilgisayar);
-    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Veritabani ve Ag Sistemleri')
-        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Veritabani ve Ag Sistemleri', @CatBilgisayar);
+    IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Veritabanı ve Ağ Sistemleri')
+        INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Veritabanı ve Ağ Sistemleri', @CatBilgisayar);
     IF NOT EXISTS (SELECT 1 FROM dbo.Categories WHERE CategoryName = N'Edebiyat ve Felsefe')
         INSERT INTO dbo.Categories (CategoryName, ParentCategoryId) VALUES (N'Edebiyat ve Felsefe', NULL);
 
     DECLARE @CatYZ       INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Yapay Zeka ve Veri Bilimi');
-    DECLARE @CatAg       INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Veritabani ve Ag Sistemleri');
+    DECLARE @CatAg       INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Veritabanı ve Ağ Sistemleri');
     DECLARE @CatEdebiyat INT = (SELECT CategoryId FROM dbo.Categories WHERE CategoryName = N'Edebiyat ve Felsefe');
 
     /* ========================================================================
-       6. KAYNAKLAR (19 Kaynak: Fiziksel, Elektronik ve Arsiv)
+       6. KAYNAKLAR (19 Kaynak: Fiziksel, Elektronik ve Arşiv)
        ======================================================================== */
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Veritabani Sistemleri Tasarimi')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Veritabanı Sistemleri Tasarımı')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Veritabani Sistemleri Tasarimi', N'Raghu Ramakrishnan', N'Akademi Yayinlari', 2022, N'978-975-0001-01-1', @CatBilgisayar, N'Fiziksel', 450.00, N'Iliskisel veritabani ve sorgu optimizasyonu.', @AdminId);
+        VALUES (N'Veritabanı Sistemleri Tasarımı', N'Raghu Ramakrishnan', N'Akademi Yayınları', 2022, N'978-975-0001-01-1', @CatBilgisayar, N'Fiziksel', 450.00, N'İlişkisel veritabanı ve sorgu optimizasyonu.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Gorsel Programlama Ders Rezerv Kitabi')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Görsel Programlama Ders Rezerv Kitabı')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Gorsel Programlama Ders Rezerv Kitabi', N'I. U. Bilgisayar Bolumu', N'Universite Yayini', 2025, N'978-975-0001-09-7', @CatBilgisayar, N'Fiziksel', 320.00, N'Rezerv koleksiyonu ders kaynagi.', @AdminId);
+        VALUES (N'Görsel Programlama Ders Rezerv Kitabı', N'İ. Ü. Bilgisayar Bölümü', N'Üniversite Yayını', 2025, N'978-975-0001-09-7', @CatBilgisayar, N'Fiziksel', 320.00, N'Rezerv koleksiyonu ders kaynağı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Yazilim Muhendisligi Belgesel Blu-Ray')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Yazılım Mühendisliği Belgesel Blu-Ray')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Yazilim Muhendisligi Belgesel Blu-Ray', N'TechMedia', N'TechMedia', 2024, NULL, @CatBilgisayar, N'Fiziksel', 280.00, N'Multimedya koleksiyonu kaydi.', @AdminId);
+        VALUES (N'Yazılım Mühendisliği Belgesel Blu-Ray', N'TechMedia', N'TechMedia', 2024, NULL, @CatBilgisayar, N'Fiziksel', 280.00, N'Multimedya koleksiyonu kaydı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Muhendislik Terimleri Ansiklopedisi')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Mühendislik Terimleri Ansiklopedisi')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Muhendislik Terimleri Ansiklopedisi', N'Komisyon', N'Bilim Yayinlari', 2021, N'978-975-0002-01-8', @CatMuh, N'Fiziksel', 900.00, N'Kutuphane ici referans kaynagi.', @AdminId);
+        VALUES (N'Mühendislik Terimleri Ansiklopedisi', N'Komisyon', N'Bilim Yayınları', 2021, N'978-975-0002-01-8', @CatMuh, N'Fiziksel', 900.00, N'Kütüphane içi referans kaynağı.', @AdminId);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Bilgisayar Bilimleri Dergisi Cilt 14')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Bilgisayar Bilimleri Dergisi Cilt 14', N'Akademik Kurul', N'Universite Basimevi', 2023, N'1304-9911', @CatArsiv, N'Fiziksel', 250.00, N'Ciltli basili dergi koleksiyonu.', @AdminId);
+        VALUES (N'Bilgisayar Bilimleri Dergisi Cilt 14', N'Akademik Kurul', N'Üniversite Basımevi', 2023, N'1304-9911', @CatArsiv, N'Fiziksel', 250.00, N'Ciltli basılı dergi koleksiyonu.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Resmi Gazete ve Yuksekogretim Mevzuati Derlemesi')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Resmi Gazete ve Yükseköğretim Mevzuatı Derlemesi')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Resmi Gazete ve Yuksekogretim Mevzuati Derlemesi', N'T.C. Resmi Yayinlar', N'Devlet Basimevi', 2024, NULL, @CatSosyal, N'Fiziksel', 300.00, N'Devlet dokumani, odunc verilemez.', @AdminId);
+        VALUES (N'Resmi Gazete ve Yükseköğretim Mevzuatı Derlemesi', N'T.C. Resmi Yayınlar', N'Devlet Basımevi', 2024, NULL, @CatSosyal, N'Fiziksel', 300.00, N'Devlet dokümanı, ödünç verilemez.', @AdminId);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'IEEE Xplore Digital Library')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'IEEE Xplore Digital Library', N'IEEE', N'IEEE', 2026, N'1558-2590', @CatBilgisayar, N'Elektronik', 0.00, N'Muhendislik ve bilgisayar bilimleri veritabani.', @AdminId);
+        VALUES (N'IEEE Xplore Digital Library', N'IEEE', N'IEEE', 2026, N'1558-2590', @CatBilgisayar, N'Elektronik', 0.00, N'Mühendislik ve bilgisayar bilimleri veritabanı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Tarih ve Toplum Sureli Dergisi')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Tarih ve Toplum Süreli Dergisi')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Tarih ve Toplum Sureli Dergisi', N'Kurum Yayinlari', N'Tarih Vakfi', 2025, N'1300-7009', @CatSosyal, N'Elektronik', 0.00, N'Donemsel sureli yayin.', @AdminId);
+        VALUES (N'Tarih ve Toplum Süreli Dergisi', N'Kurum Yayınları', N'Tarih Vakfı', 2025, N'1300-7009', @CatSosyal, N'Elektronik', 0.00, N'Dönemsel süreli yayın.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'C# ile Kurumsal Uygulama Gelistirme (E-Kitap)')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'C# ile Kurumsal Uygulama Geliştirme (E-Kitap)')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'C# ile Kurumsal Uygulama Gelistirme (E-Kitap)', N'Andrew Troelsen', N'Apress', 2024, N'978-1-4842-0001-0', @CatMuh, N'Elektronik', 0.00, N'Tam metin erisimli elektronik kitap.', @AdminId);
+        VALUES (N'C# ile Kurumsal Uygulama Geliştirme (E-Kitap)', N'Andrew Troelsen', N'Apress', 2024, N'978-1-4842-0001-0', @CatMuh, N'Elektronik', 0.00, N'Tam metin erişimli elektronik kitap.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Eski Donem Ekonomi E-Dergisi (Suresi Dolmus)')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Eski Dönem Ekonomi E-Dergisi (Süresi Dolmuş)')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Eski Donem Ekonomi E-Dergisi (Suresi Dolmus)', N'Ekonomi Enstitusu', N'Enstitu Yayinlari', 2022, N'2148-0001', @CatSosyal, N'Elektronik', 0.00, N'Lisans suresi bitmis test kaydi.', @AdminId);
+        VALUES (N'Eski Dönem Ekonomi E-Dergisi (Süresi Dolmuş)', N'Ekonomi Enstitüsü', N'Enstitü Yayınları', 2022, N'2148-0001', @CatSosyal, N'Elektronik', 0.00, N'Lisans süresi bitmiş test kaydı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Kurulus Donemi Senato Tutanaklari')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Kuruluş Dönemi Senato Tutanakları')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Kurulus Donemi Senato Tutanaklari', N'Universite Senatosu', N'Kurumsal Arsiv', 1996, NULL, @CatArsiv, N'Arsiv', 0.00, N'Kurumsal arsiv belgesi.', @AdminId);
+        VALUES (N'Kuruluş Dönemi Senato Tutanakları', N'Üniversite Senatosu', N'Kurumsal Arşiv', 1996, NULL, @CatArsiv, N'Arsiv', 0.00, N'Kurumsal arşiv belgesi.', @AdminId);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Clean Code (Temiz Kod)')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Clean Code (Temiz Kod)', N'Robert C. Martin', N'Prentice Hall', 2008, N'978-0-13-235088-4', @CatBilgisayar, N'Fiziksel', 520.00, N'Cevik yazilim gelistirme ve temiz kod yazim ilkeleri.', @AdminId);
+        VALUES (N'Clean Code (Temiz Kod)', N'Robert C. Martin', N'Prentice Hall', 2008, N'978-0-13-235088-4', @CatBilgisayar, N'Fiziksel', 520.00, N'Çevik yazılım geliştirme ve temiz kod yazım ilkeleri.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Algoritmalara Giris (Introduction to Algorithms)')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Algoritmalara Giriş (Introduction to Algorithms)')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Algoritmalara Giris (Introduction to Algorithms)', N'Thomas H. Cormen', N'MIT Press', 2022, N'978-0-262-04630-5', @CatYZ, N'Fiziksel', 1250.00, N'Veri yapilari, siralama, graf algoritmalari ve karmasiklik analizi.', @AdminId);
+        VALUES (N'Algoritmalara Giriş (Introduction to Algorithms)', N'Thomas H. Cormen', N'MIT Press', 2022, N'978-0-262-04630-5', @CatYZ, N'Fiziksel', 1250.00, N'Veri yapıları, sıralama, graf algoritmaları ve karmaşıklık analizi.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Suc ve Ceza')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Suç ve Ceza')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Suc ve Ceza', N'Fyodor Dostoyevski', N'Is Bankasi Kultur Yayinlari', 2020, N'978-975-458-902-3', @CatEdebiyat, N'Fiziksel', 190.00, N'Dunya klasikleri koleksiyonu tam metin baski.', @AdminId);
+        VALUES (N'Suç ve Ceza', N'Fyodor Dostoyevski', N'İş Bankası Kültür Yayınları', 2020, N'978-975-458-902-3', @CatEdebiyat, N'Fiziksel', 190.00, N'Dünya klasikleri koleksiyonu tam metin baskı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Derin Ogrenme Temelleri')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Derin Öğrenme Temelleri')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Derin Ogrenme Temelleri', N'Ian Goodfellow', N'MIT Press', 2019, N'978-975-0005-12-3', @CatYZ, N'Fiziksel', 680.00, N'Yapay sinir aglari ve makine ogrenmesi basvuru kitabi.', @AdminId);
+        VALUES (N'Derin Öğrenme Temelleri', N'Ian Goodfellow', N'MIT Press', 2019, N'978-975-0005-12-3', @CatYZ, N'Fiziksel', 680.00, N'Yapay sinir ağları ve makine öğrenmesi başvuru kitabı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Bilgisayar Aglari Egitim Seti (DVD)')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Bilgisayar Ağları Eğitim Seti (DVD)')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Bilgisayar Aglari Egitim Seti (DVD)', N'Andrew Tanenbaum', N'Pearson', 2023, N'978-0-13-212695-3', @CatAg, N'Fiziksel', 310.00, N'TCP/IP ve ag protokolleri multimedya egitim seti.', @AdminId);
+        VALUES (N'Bilgisayar Ağları Eğitim Seti (DVD)', N'Andrew Tanenbaum', N'Pearson', 2023, N'978-0-13-212695-3', @CatAg, N'Fiziksel', 310.00, N'TCP/IP ve ağ protokolleri multimedya eğitim seti.', @AdminId);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'ACM Digital Library')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'ACM Digital Library', N'ACM', N'Association for Computing Machinery', 2026, N'0001-0782', @CatBilgisayar, N'Elektronik', 0.00, N'Bilgisayar bilimleri tam metin akademik veritabani.', @AdminId);
+        VALUES (N'ACM Digital Library', N'ACM', N'Association for Computing Machinery', 2026, N'0001-0782', @CatBilgisayar, N'Elektronik', 0.00, N'Bilgisayar bilimleri tam metin akademik veritabanı.', @AdminId);
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Temiz Yazilim Mimarisi (E-Kitap)')
+    IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'Temiz Yazılım Mimarisi (E-Kitap)')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'Temiz Yazilim Mimarisi (E-Kitap)', N'Robert C. Martin', N'Pearson', 2024, N'978-0-13-449416-6', @CatBilgisayar, N'Elektronik', 0.00, N'Yazilim mimarisi ve tasarim desenleri e-kitap erisimi.', @AdminId);
+        VALUES (N'Temiz Yazılım Mimarisi (E-Kitap)', N'Robert C. Martin', N'Pearson', 2024, N'978-0-13-449416-6', @CatBilgisayar, N'Elektronik', 0.00, N'Yazılım mimarisi ve tasarım desenleri e-kitap erişimi.', @AdminId);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.Resources WHERE Title = N'1998 Akademik Kurul Karar Defteri')
         INSERT INTO dbo.Resources (Title, Author, Publisher, PublicationYear, ISBN_ISSN, CategoryId, ResourceType, EstimatedPrice, Description, CreatedByUserId)
-        VALUES (N'1998 Akademik Kurul Karar Defteri', N'Universite Rektorlugu', N'Kurumsal Arsiv', 1998, NULL, @CatArsiv, N'Arsiv', 0.00, N'Ozel izinle incelenebilen kurum tarihi arsiv belgesi.', @AdminId);
+        VALUES (N'1998 Akademik Kurul Karar Defteri', N'Üniversite Rektörlüğü', N'Kurumsal Arşiv', 1998, NULL, @CatArsiv, N'Arsiv', 0.00, N'Özel izinle incelenebilen kurum tarihi arşiv belgesi.', @AdminId);
 
-    DECLARE @ResDb          INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Veritabani Sistemleri Tasarimi');
-    DECLARE @ResRezerv      INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Gorsel Programlama Ders Rezerv Kitabi');
-    DECLARE @ResBluRay      INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Yazilim Muhendisligi Belgesel Blu-Ray');
-    DECLARE @ResAnsiklopedi INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Muhendislik Terimleri Ansiklopedisi');
+    DECLARE @ResDb          INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Veritabanı Sistemleri Tasarımı');
+    DECLARE @ResRezerv      INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Görsel Programlama Ders Rezerv Kitabı');
+    DECLARE @ResBluRay      INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Yazılım Mühendisliği Belgesel Blu-Ray');
+    DECLARE @ResAnsiklopedi INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Mühendislik Terimleri Ansiklopedisi');
     DECLARE @ResDergiCilt   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Bilgisayar Bilimleri Dergisi Cilt 14');
-    DECLARE @ResResmiGazete INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Resmi Gazete ve Yuksekogretim Mevzuati Derlemesi');
+    DECLARE @ResResmiGazete INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Resmi Gazete ve Yükseköğretim Mevzuatı Derlemesi');
     DECLARE @ResIeee        INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'IEEE Xplore Digital Library');
-    DECLARE @ResTarihDergi  INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Tarih ve Toplum Sureli Dergisi');
-    DECLARE @ResCSharpEbook INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'C# ile Kurumsal Uygulama Gelistirme (E-Kitap)');
-    DECLARE @ResEskiEdergi  INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Eski Donem Ekonomi E-Dergisi (Suresi Dolmus)');
-    DECLARE @ResArsiv1996   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Kurulus Donemi Senato Tutanaklari');
+    DECLARE @ResTarihDergi  INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Tarih ve Toplum Süreli Dergisi');
+    DECLARE @ResCSharpEbook INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'C# ile Kurumsal Uygulama Geliştirme (E-Kitap)');
+    DECLARE @ResEskiEdergi  INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Eski Dönem Ekonomi E-Dergisi (Süresi Dolmuş)');
+    DECLARE @ResArsiv1996   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Kuruluş Dönemi Senato Tutanakları');
     DECLARE @ResCleanCode   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Clean Code (Temiz Kod)');
-    DECLARE @ResAlgo        INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Algoritmalara Giris (Introduction to Algorithms)');
-    DECLARE @ResSucCeza     INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Suc ve Ceza');
-    DECLARE @ResDerin       INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Derin Ogrenme Temelleri');
-    DECLARE @ResAgDvd       INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Bilgisayar Aglari Egitim Seti (DVD)');
+    DECLARE @ResAlgo        INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Algoritmalara Giriş (Introduction to Algorithms)');
+    DECLARE @ResSucCeza     INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Suç ve Ceza');
+    DECLARE @ResDerin       INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Derin Öğrenme Temelleri');
+    DECLARE @ResAgDvd       INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Bilgisayar Ağları Eğitim Seti (DVD)');
     DECLARE @ResAcm         INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'ACM Digital Library');
-    DECLARE @ResCleanArch   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Temiz Yazilim Mimarisi (E-Kitap)');
+    DECLARE @ResCleanArch   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'Temiz Yazılım Mimarisi (E-Kitap)');
     DECLARE @ResArsiv1998   INT = (SELECT ResourceId FROM dbo.Resources WHERE Title = N'1998 Akademik Kurul Karar Defteri');
 
     /* ========================================================================
-       7. FIZIKSEL KOPYALAR (15 Barkod)
+       7. FİZİKSEL KOPYALAR (15 Barkod)
        ======================================================================== */
     IF NOT EXISTS (SELECT 1 FROM dbo.PhysicalCopies WHERE Barcode = N'BRK-10001')
         INSERT INTO dbo.PhysicalCopies (ResourceId, Barcode, ShelfCode, MaterialKind, IsLoanable, Status)
@@ -306,7 +306,7 @@ BEGIN TRY
         VALUES (@ResAgDvd, N'BRK-30002', N'MMD-01-03', N'Multimedya', 1, N'Rafta');
 
     /* ========================================================================
-       8. ELEKTRONIK KAYNAKLAR VE ARSIV KAYITLARI
+       8. ELEKTRONİK KAYNAKLAR VE ARŞİV KAYITLARI
        ======================================================================== */
     IF NOT EXISTS (SELECT 1 FROM dbo.ElectronicResources WHERE ResourceId = @ResIeee)
         INSERT INTO dbo.ElectronicResources (ResourceId, SubType, AccessUrl, LicenseStartDate, LicenseEndDate, IsActive)
@@ -334,14 +334,14 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM dbo.ArchiveItems WHERE ArchiveCode = N'ARS-1996-001')
         INSERT INTO dbo.ArchiveItems (ResourceId, ArchiveCode, CollectionName, DocumentDateStr, PhysicalLocation, DigitalFilePath, AccessCondition)
-        VALUES (@ResArsiv1996, N'ARS-1996-001', N'Kurumsal Yonetim Arsivi', N'1996', N'Arsiv Dolap-03 / Kutu-12', NULL, N'Kutuphane Ici');
+        VALUES (@ResArsiv1996, N'ARS-1996-001', N'Kurumsal Yönetim Arşivi', N'1996', N'Arşiv Dolap-03 / Kutu-12', NULL, N'Kutuphane Ici');
 
     IF NOT EXISTS (SELECT 1 FROM dbo.ArchiveItems WHERE ArchiveCode = N'ARS-1998-002')
         INSERT INTO dbo.ArchiveItems (ResourceId, ArchiveCode, CollectionName, DocumentDateStr, PhysicalLocation, DigitalFilePath, AccessCondition)
-        VALUES (@ResArsiv1998, N'ARS-1998-002', N'Kurumsal Yonetim Arsivi', N'1998', N'Arsiv Dolap-04 / Kutu-02', NULL, N'Izinle');
+        VALUES (@ResArsiv1998, N'ARS-1998-002', N'Kurumsal Yönetim Arşivi', N'1998', N'Arşiv Dolap-04 / Kutu-02', NULL, N'Izinle');
 
     /* ========================================================================
-       9. ODUNC ISLEMLERI (5 Aktif + 2 Gecmis Iade)
+       9. ÖDÜNÇ İŞLEMLERİ (5 Aktif + 2 Geçmiş İade)
        ======================================================================== */
     DECLARE @Copy10001 INT = (SELECT CopyId FROM dbo.PhysicalCopies WHERE Barcode = N'BRK-10001');
     DECLARE @Copy10003 INT = (SELECT CopyId FROM dbo.PhysicalCopies WHERE Barcode = N'BRK-10003');
@@ -415,10 +415,10 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM dbo.DamagedItemReports WHERE CopyId = @Copy10008 AND IsResolved = 0)
         INSERT INTO dbo.DamagedItemReports (CopyId, LoanId, ReportedByUserId, DamageDescription, Severity, IsResolved)
-        VALUES (@Copy10008, NULL, @ReferansId, N'Cilt sirtinda acilma ve ilk sayfalarda yirtilma tespit edildi.', N'Orta', 0);
+        VALUES (@Copy10008, NULL, @ReferansId, N'Cilt sırtında açılma ve ilk sayfalarda yırtılma tespit edildi.', N'Orta', 0);
 
     /* ========================================================================
-       11. REZERVASYONLAR
+       11. REZERVASYONLAR (1 Hazır + 3 Beklemede)
        ======================================================================== */
     IF NOT EXISTS (SELECT 1 FROM dbo.Reservations WHERE ResourceId = @ResAlgo AND UserId = @AyseId AND Status IN (N'Beklemede', N'Hazir'))
     BEGIN
@@ -435,20 +435,24 @@ BEGIN TRY
         INSERT INTO dbo.Reservations (ResourceId, AssignedCopyId, UserId, ReservedAt, ReadyUntil, Status)
         VALUES (@ResAgDvd, NULL, @KayaId, DATEADD(DAY, -1, SYSDATETIME()), NULL, N'Beklemede');
 
-    /* ========================================================================
-       12. OKUMA LISTELERI VE KAYNAK TALEPLERI / SATIN ALMA
-       ======================================================================== */
-    IF NOT EXISTS (SELECT 1 FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Vize Hazirlik Kaynaklari')
-        INSERT INTO dbo.UserReadingLists (UserId, ListName) VALUES (@AyseId, N'Vize Hazirlik Kaynaklari');
+    IF NOT EXISTS (SELECT 1 FROM dbo.Reservations WHERE ResourceId = @ResDb AND UserId = @MehmetId AND Status IN (N'Beklemede', N'Hazir'))
+        INSERT INTO dbo.Reservations (ResourceId, AssignedCopyId, UserId, ReservedAt, ReadyUntil, Status)
+        VALUES (@ResDb, NULL, @MehmetId, DATEADD(HOUR, -3, SYSDATETIME()), NULL, N'Beklemede');
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Yazilim Muhendisligi')
-        INSERT INTO dbo.UserReadingLists (UserId, ListName) VALUES (@AyseId, N'Yazilim Muhendisligi');
+    /* ========================================================================
+       12. OKUMA LİSTELERİ VE KAYNAK TALEPLERİ / SATIN ALMA
+       ======================================================================== */
+    IF NOT EXISTS (SELECT 1 FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Vize Hazırlık Kaynakları')
+        INSERT INTO dbo.UserReadingLists (UserId, ListName) VALUES (@AyseId, N'Vize Hazırlık Kaynakları');
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Yazılım Mühendisliği')
+        INSERT INTO dbo.UserReadingLists (UserId, ListName) VALUES (@AyseId, N'Yazılım Mühendisliği');
 
     IF NOT EXISTS (SELECT 1 FROM dbo.UserReadingLists WHERE UserId = @KayaId AND ListName = N'Ders Okuma Listesi')
         INSERT INTO dbo.UserReadingLists (UserId, ListName) VALUES (@KayaId, N'Ders Okuma Listesi');
 
-    DECLARE @ListVize    INT = (SELECT TOP 1 ReadingListId FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Vize Hazirlik Kaynaklari');
-    DECLARE @ListYazilim INT = (SELECT TOP 1 ReadingListId FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Yazilim Muhendisligi');
+    DECLARE @ListVize    INT = (SELECT TOP 1 ReadingListId FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Vize Hazırlık Kaynakları');
+    DECLARE @ListYazilim INT = (SELECT TOP 1 ReadingListId FROM dbo.UserReadingLists WHERE UserId = @AyseId AND ListName = N'Yazılım Mühendisliği');
     DECLARE @ListDers    INT = (SELECT TOP 1 ReadingListId FROM dbo.UserReadingLists WHERE UserId = @KayaId AND ListName = N'Ders Okuma Listesi');
 
     IF NOT EXISTS (SELECT 1 FROM dbo.ReadingListItems WHERE ReadingListId = @ListVize AND ResourceId = @ResDb)
@@ -470,35 +474,35 @@ BEGIN TRY
 
     IF NOT EXISTS (SELECT 1 FROM dbo.ResourceRequests WHERE RequestedByUserId = @AyseId AND Title = N'Designing Data-Intensive Applications')
         INSERT INTO dbo.ResourceRequests (RequestedByUserId, Title, Author, Publisher, ISBN_ISSN, SuggestedType, Justification, Status)
-        VALUES (@AyseId, N'Designing Data-Intensive Applications', N'Martin Kleppmann', N'O''Reilly', N'978-1-449-37332-0', N'Fiziksel', N'Dagitik sistemler ve veritabani dersi icin temel kaynak.', N'Onaylandi');
+        VALUES (@AyseId, N'Designing Data-Intensive Applications', N'Martin Kleppmann', N'O''Reilly', N'978-1-449-37332-0', N'Fiziksel', N'Dağıtık sistemler ve veritabanı dersi için temel kaynak.', N'Onaylandi');
 
     IF NOT EXISTS (SELECT 1 FROM dbo.ResourceRequests WHERE RequestedByUserId = @AyseId AND Title = N'The Pragmatic Programmer (E-Kitap)')
         INSERT INTO dbo.ResourceRequests (RequestedByUserId, Title, Author, Publisher, ISBN_ISSN, SuggestedType, Justification, Status)
-        VALUES (@AyseId, N'The Pragmatic Programmer (E-Kitap)', N'David Thomas', N'Addison-Wesley', N'978-0-13-595705-9', N'Elektronik', N'Yazilim muhendisligi projeleri icin uzaktan erisim.', N'Beklemede');
+        VALUES (@AyseId, N'The Pragmatic Programmer (E-Kitap)', N'David Thomas', N'Addison-Wesley', N'978-0-13-595705-9', N'Elektronik', N'Yazılım mühendisliği projeleri için uzaktan erişim.', N'Beklemede');
 
-    IF NOT EXISTS (SELECT 1 FROM dbo.ResourceRequests WHERE RequestedByUserId = @KayaId AND Title = N'Yapay Zeka: Modern Bir Yaklasim')
+    IF NOT EXISTS (SELECT 1 FROM dbo.ResourceRequests WHERE RequestedByUserId = @KayaId AND Title = N'Yapay Zeka: Modern Bir Yaklaşım')
         INSERT INTO dbo.ResourceRequests (RequestedByUserId, Title, Author, Publisher, ISBN_ISSN, SuggestedType, Justification, Status)
-        VALUES (@KayaId, N'Yapay Zeka: Modern Bir Yaklasim', N'Stuart Russell', N'Pearson', N'978-0-13-461099-3', N'Fiziksel', N'Yapay zeka dersi icin 3 kopya talep edilmektedir.', N'Satinalmada');
+        VALUES (@KayaId, N'Yapay Zeka: Modern Bir Yaklaşım', N'Stuart Russell', N'Pearson', N'978-0-13-461099-3', N'Fiziksel', N'Yapay zeka dersi için 3 kopya talep edilmektedir.', N'Satinalmada');
 
-    DECLARE @ReqKayaId INT = (SELECT TOP 1 RequestId FROM dbo.ResourceRequests WHERE RequestedByUserId = @KayaId AND Title = N'Yapay Zeka: Modern Bir Yaklasim');
+    DECLARE @ReqKayaId INT = (SELECT TOP 1 RequestId FROM dbo.ResourceRequests WHERE RequestedByUserId = @KayaId AND Title = N'Yapay Zeka: Modern Bir Yaklaşım');
 
     IF NOT EXISTS (SELECT 1 FROM dbo.PurchaseOrders WHERE RequestId = @ReqKayaId)
         INSERT INTO dbo.PurchaseOrders (RequestId, CreatedByUserId, SupplierName, ResourceTitle, Quantity, UnitPrice, Status)
-        VALUES (@ReqKayaId, @SatinAlmaId, N'Akademi Kitap Dagitim', N'Yapay Zeka: Modern Bir Yaklasim', 3, 890.00, N'SiparisVerildi');
+        VALUES (@ReqKayaId, @SatinAlmaId, N'Akademi Kitap Dağıtım', N'Yapay Zeka: Modern Bir Yaklaşım', 3, 890.00, N'SiparisVerildi');
 
     /* ========================================================================
-       13. ORNEK MAIL KUYRUGU BILDIRIMLERI
+       13. ÖRNEK MAİL KUYRUĞU BİLDİRİMLERİ
        ======================================================================== */
     IF NOT EXISTS (SELECT 1 FROM dbo.MailQueue WHERE UserId = @AyseId AND MailType = N'Rezervasyon')
         INSERT INTO dbo.MailQueue (UserId, ToEmail, MailType, Subject, Body, IsSent)
-        VALUES (@AyseId, N'ayse.yilmaz@isik.edu.tr', N'Rezervasyon', N'Rezerve Ettiginiz Kaynak Hazir', N'"Algoritmalara Giris (Introduction to Algorithms)" kaynagi bankoda ayrilmistir. 2 gun icinde teslim alabilirsiniz.', 0);
+        VALUES (@AyseId, N'ayse.yilmaz@isik.edu.tr', N'Rezervasyon', N'Rezerve Ettiğiniz Kaynak Hazır', N'"Algoritmalara Giriş (Introduction to Algorithms)" kaynağı bankoda ayrılmıştır. 2 gün içinde teslim alabilirsiniz.', 0);
 
     IF NOT EXISTS (SELECT 1 FROM dbo.MailQueue WHERE UserId = @AyseId AND MailType = N'Bilgi')
         INSERT INTO dbo.MailQueue (UserId, ToEmail, MailType, Subject, Body, IsSent)
-        VALUES (@AyseId, N'ayse.yilmaz@isik.edu.tr', N'Bilgi', N'Kutuphane Hesabiniz Aktif', N'Kutuphane otomasyon sistemi test hesabiniza hos geldiniz.', 1);
+        VALUES (@AyseId, N'ayse.yilmaz@isik.edu.tr', N'Bilgi', N'Kütüphane Hesabınız Aktif', N'Kütüphane otomasyon sistemi test hesabınıza hoş geldiniz.', 1);
 
     COMMIT TRANSACTION;
-    PRINT N'Veritabani tohumlama islemi basariyla tamamlandi.';
+    PRINT N'Veritabanı tohumlama işlemi başarıyla tamamlandı.';
 END TRY
 BEGIN CATCH
     IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION;

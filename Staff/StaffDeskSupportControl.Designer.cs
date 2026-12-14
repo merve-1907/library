@@ -25,6 +25,9 @@ namespace LibraryOtomation.Staff
 			this.tabReservationsMgmt = new System.Windows.Forms.TabPage();
 			this.dgvReservations = new System.Windows.Forms.DataGridView();
 			this.pnlResActions = new System.Windows.Forms.Panel();
+			this.btnApproveReservation = new System.Windows.Forms.Button();
+			this.btnHandoverReservation = new System.Windows.Forms.Button();
+			this.btnCancelReservation = new System.Windows.Forms.Button();
 			this.btnExpireReady = new System.Windows.Forms.Button();
 			this.pnlResFilter = new System.Windows.Forms.Panel();
 			this.cmbResStatus = new System.Windows.Forms.ComboBox();
@@ -151,6 +154,9 @@ namespace LibraryOtomation.Staff
 			// 
 			// pnlResActions
 			// 
+			this.pnlResActions.Controls.Add(this.btnApproveReservation);
+			this.pnlResActions.Controls.Add(this.btnHandoverReservation);
+			this.pnlResActions.Controls.Add(this.btnCancelReservation);
 			this.pnlResActions.Controls.Add(this.btnExpireReady);
 			this.pnlResActions.Dock = System.Windows.Forms.DockStyle.Bottom;
 			this.pnlResActions.Location = new System.Drawing.Point(0, 518);
@@ -158,12 +164,39 @@ namespace LibraryOtomation.Staff
 			this.pnlResActions.Size = new System.Drawing.Size(892, 56);
 			this.pnlResActions.TabIndex = 2;
 			// 
+			// btnApproveReservation
+			// 
+			this.btnApproveReservation.Location = new System.Drawing.Point(14, 11);
+			this.btnApproveReservation.Name = "btnApproveReservation";
+			this.btnApproveReservation.Size = new System.Drawing.Size(195, 34);
+			this.btnApproveReservation.TabIndex = 0;
+			this.btnApproveReservation.Text = "Onayla / Kopya Ayır";
+			this.btnApproveReservation.Click += new System.EventHandler(this.btnApproveReservation_Click);
+			// 
+			// btnHandoverReservation
+			// 
+			this.btnHandoverReservation.Location = new System.Drawing.Point(219, 11);
+			this.btnHandoverReservation.Name = "btnHandoverReservation";
+			this.btnHandoverReservation.Size = new System.Drawing.Size(170, 34);
+			this.btnHandoverReservation.TabIndex = 1;
+			this.btnHandoverReservation.Text = "Ödünç Teslim Et";
+			this.btnHandoverReservation.Click += new System.EventHandler(this.btnHandoverReservation_Click);
+			// 
+			// btnCancelReservation
+			// 
+			this.btnCancelReservation.Location = new System.Drawing.Point(399, 11);
+			this.btnCancelReservation.Name = "btnCancelReservation";
+			this.btnCancelReservation.Size = new System.Drawing.Size(185, 34);
+			this.btnCancelReservation.TabIndex = 2;
+			this.btnCancelReservation.Text = "Rezervasyonu İptal Et";
+			this.btnCancelReservation.Click += new System.EventHandler(this.btnCancelReservation_Click);
+			// 
 			// btnExpireReady
 			// 
-			this.btnExpireReady.Location = new System.Drawing.Point(14, 11);
+			this.btnExpireReady.Location = new System.Drawing.Point(594, 11);
 			this.btnExpireReady.Name = "btnExpireReady";
-			this.btnExpireReady.Size = new System.Drawing.Size(270, 34);
-			this.btnExpireReady.TabIndex = 0;
+			this.btnExpireReady.Size = new System.Drawing.Size(284, 34);
+			this.btnExpireReady.TabIndex = 3;
 			this.btnExpireReady.Text = "Süresi Dolan Hazır Rezervasyonları Kapat";
 			this.btnExpireReady.Click += new System.EventHandler(this.btnExpireReady_Click);
 			// 
@@ -339,6 +372,9 @@ namespace LibraryOtomation.Staff
 		private System.Windows.Forms.ComboBox cmbResStatus;
 		private System.Windows.Forms.DataGridView dgvReservations;
 		private System.Windows.Forms.Panel pnlResActions;
+		private System.Windows.Forms.Button btnApproveReservation;
+		private System.Windows.Forms.Button btnHandoverReservation;
+		private System.Windows.Forms.Button btnCancelReservation;
 		private System.Windows.Forms.Button btnExpireReady;
 		private System.Windows.Forms.TabPage tabDamageMgmt;
 		private System.Windows.Forms.Panel pnlDamageFilter;

@@ -60,13 +60,14 @@ Bu belge, projeyi temiz kurduktan sonra ([Setup_Guide.pdf](./Setup_Guide.pdf)) u
 
 ### 3.1 Katalog Arama
 - [ ] **Arama ve Filtre:** Kelime (`Ara` veya `Enter`), Kategori (`Tüm Kategoriler` / alt kategori) ve Tür (`Fiziksel`, `Elektronik`, `Arsiv`) filtreleri ile `Temizle` doğru çalışır.
+- [ ] **Türkçe Karakter & Yazım Hatası Toleranslı Arama:** `Suc`, `Sue`, `suç ve ceza`, `dosyevski` veya `algritma` gibi eksik/hatalı aramalarda beklenen kayıtlar (`Suç ve Ceza`, `Algoritmalara Giriş`) listelenir; Türkçe karakterler (`ç, ğ, ı, ö, ş, ü`) esnek eşleştirilir.
 - [ ] **Durum Renklendirme:** `CopyStatus` sütununda `Rafta` yeşil, `Rezerve` kehribar, `Oduncte` / `Hasarli` kırmızı renkte görünür.
-- [ ] **Elektronik Kaynak Aç (`E-Kaynağı Aç`):** `IEEE Xplore Digital Library` seçildiğinde tarayıcıda URL açılır; `Eski Donem Ekonomi E-Dergisi (Suresi Dolmus)` (`ElectronicIsActive = 0`) seçildiğinde *"lisansı aktif değil veya süresi dolmuş"* uyarısı verir.
+- [ ] **Elektronik Kaynak Aç (`E-Kaynağı Aç`):** `IEEE Xplore Digital Library` seçildiğinde tarayıcıda URL açılır; `Eski Dönem Ekonomi E-Dergisi (Süresi Dolmuş)` (`ElectronicIsActive = 0`) seçildiğinde *"lisansı aktif değil veya süresi dolmuş"* uyarısı verir.
 - [ ] **Rezervasyon Kuralları (`Rezervasyon Yap`):**
-  - Ödünç verilemez (`Referans` / `CiltliDergi` / `DevletDokumani`, örn. `Muhendislik Terimleri Ansiklopedisi`) kaynakta buton pasiftir.
+  - Ödünç verilemez (`Referans` / `CiltliDergi` / `DevletDokumani`, örn. `Mühendislik Terimleri Ansiklopedisi`) kaynakta buton pasiftir.
   - Kullanıcının zaten üzerinde ödünç olan kaynakta (`Clean Code`) rezervasyon engellenir.
-  - Zaten `Beklemede` / `Hazir` rezervasyonu olan kaynakta (`Suc ve Ceza`) ikinci rezervasyon engellenir.
-  - Başka uygun fiziksel kaynakta (`Derin Ogrenme Temelleri`) `Rezervasyon Yap` yeni `Beklemede` rezervasyonu oluşturur.
+  - Zaten `Beklemede` / `Hazir` rezervasyonu olan kaynakta (`Suç ve Ceza`) ikinci rezervasyon engellenir.
+  - Başka uygun fiziksel kaynakta (`Derin Öğrenme Temelleri`) `Rezervasyon Yap` yeni `Beklemede` rezervasyonu oluşturur.
 - [ ] **Listeye Ekle (`Listeye Ekle`):** Seçili kaynağı açılır listeden seçilen okuma listesine ekler; aynı listeye ikinci kez eklenirse mükerrer uyarısı verir (`UQ_List_Resource`).
 
 ### 3.2 Ödünç İşlemlerim
@@ -75,11 +76,11 @@ Bu belge, projeyi temiz kurduktan sonra ([Setup_Guide.pdf](./Setup_Guide.pdf)) u
 - [ ] **Uzatma Engelleri:**
   - Gecikmiş kayıtta (`BRK-10001`) süre uzatma *"Suresi gecmis yayin uzatilamaz"* ile reddedilir.
   - Uzatma limiti dolmuş kayıtta (`mehmet.demir@isik.edu.tr` → `RenewalCount = 1`) uzatma reddedilir.
-  - Başka okuyucunun `Beklemede`/`Hazir` rezervasyonu bulunan kayıtta (`prof.kaya` → `Suc ve Ceza`) uzatma reddedilir.
+  - Başka okuyucunun `Beklemede`/`Hazir` rezervasyonu bulunan kayıtta (`prof.kaya` → `Suç ve Ceza`) uzatma reddedilir.
 
 ### 3.3 Rezervasyonlarım
 - [ ] **İptal Onayı (`Seçili Rezervasyonu İptal Et`):** Seçili satır yokken uyarı çıkar; satır seçiliyse `ConfirmDanger` açılır (`Hayır` odaklı).
-- [ ] **Hazır Kopyanın Serbest Kalması:** Ayşe'nin `Hazir` durumundaki `BRK-10006` (`Algoritmalara Giris`) rezervasyonu iptal edildiğinde kopya durumu yeniden `Rafta` (veya sıradaki bekleyen üyeye `Rezerve`) olur.
+- [ ] **Hazır Kopyanın Serbest Kalması:** Ayşe'nin `Hazir` durumundaki `BRK-10006` (`Algoritmalara Giriş`) rezervasyonu iptal edildiğinde kopya durumu yeniden `Rafta` (veya sıradaki bekleyen üyeye `Rezerve`) olur.
 
 ### 3.4 Cezalarım
 - [ ] **Özet Toplam:** Ayşe'de `3,00 TL` ödenmemiş ceza `MahoganyRed` renkte, toplam/geçmiş satırlarıyla birlikte doğru görünür; tüm cezaları ödenmiş kullanıcıda `0,00 TL` yeşil görünür.
@@ -121,8 +122,8 @@ Her personelle giriş yaparak **yalnızca** kendi yetkili sekmelerinin göründ�
 - [ ] **Üye Arama & Filtre:** Üye arama (`Bul`) ve aktif ödünç filtresi / `Sadece Gecikenler` filtresi doğru çalışır; geciken gün sayısı kırmızı (`MahoganyRed`) görünür.
 - [ ] **Ödünç Verme (`Ödünç Ver`):**
   - Barkod veya üye boşken doğrulama uyarısı `ConfirmAction`'dan önce gelir.
-  - Rafta kopya (`BRK-10002`) + üye (`Ayse Yilmaz`) seçilince `ConfirmAction` barkod ve üye adını gösterir; onaylanınca kopya `Oduncte` olur.
-  - Başkasına `Hazir` rezerve edilmiş kopya (`BRK-10006` başka üyeye verilmek istendiğinde) `50003` hatası ile engellenir; doğru rezerve sahibi (`Ayse Yilmaz`) için verildiğinde rezervasyon `Tamamlandi` olur.
+  - Rafta kopya (`BRK-10002`) + üye (`Ayşe Yılmaz`) seçilince `ConfirmAction` barkod ve üye adını gösterir; onaylanınca kopya `Oduncte` olur.
+  - Başkasına `Hazir` rezerve edilmiş kopya (`BRK-10006` başka üyeye verilmek istendiğinde) `50003` hatası ile engellenir; doğru rezerve sahibi (`Ayşe Yılmaz`) için verildiğinde rezervasyon `Tamamlandi` olur.
   - Saat `16:00` sonrası `RezervMateryal` (`BRK-20001`) ödünç verildiğinde son teslim tarihi ertesi gün `09:30` olarak hesaplanır.
 - [ ] **Normal & Gecikmeli İade (`Seçili Ödüncü İade Al`):**
   - Hasarsız iadede `ConfirmAction` açılır.
@@ -135,6 +136,12 @@ Her personelle giriş yaparak **yalnızca** kendi yetkili sekmelerinin göründ�
 
 ### 4.3 Ceza, Rezervasyon & Hasar (`StaffDeskSupportControl` — `referans` / `admin`)
 - [ ] **Ceza Tahsilatı:** Ödenmemiş bir ceza seçilip `Seçili Cezayı Ödendi İşaretle` tıklandığında üye adı ve tutarı içeren `ConfirmAction` açılır; onaylanınca `IsPaid = 1` ve `PaidAt` dolar.
+- [ ] **Rezervasyon Onaylama (`Onayla / Kopya Ayır`):**
+  - `Beklemede` olmayan satırda işlem engellenir.
+  - Rafta uygun kopyası bulunan `Beklemede` satırda (`Mehmet Demir` → `Veritabanı Sistemleri Tasarımı`) `ConfirmAction` sonrası `BRK-10002` kopyası `Rezerve`, rezervasyon `Hazir` olur (`ReadyUntil = +2 gün`) ve `MailQueue`'ya bildirim eklenir.
+  - Tüm kopyaları ödünçte olan kaynakta (`Suç ve Ceza`) rafta boş kopya olmadığı uyarısı gösterilir.
+- [ ] **Hazır Rezervasyonu Teslim Etme (`Ödünç Teslim Et`):** `Hazir` durumundaki kayıt (`Ayşe Yılmaz` → `BRK-10006`) seçilip `ConfirmAction` onaylandığında yayın ödünç verilir ve rezervasyon `Tamamlandi` olur.
+- [ ] **Rezervasyon İptali (`Rezervasyonu İptal Et`):** `Beklemede` veya `Hazir` kayıt seçildiğinde `ConfirmDanger` açılır; onaylanınca rezervasyon `Iptal` olur ve ayrılmış kopya varsa `Rafta` (veya sıradaki bekleyene) geçirilir.
 - [ ] **Süresi Dolan Hazır Rezervasyonlar:** `Süresi Dolan Hazır Rezervasyonları Kapat` `ConfirmDanger` ile onay ister; `ReadyUntil < SYSDATETIME()` olan `Hazir` kayıtları `SuresiDoldu` durumuna geçirir ve kopyayı sıradaki bekleyene devreder veya `Rafta` yapar.
 - [ ] **Hasar Çözümleme (`Hasar Kaydını Çözümle`):** Hedef durum `Rafta` / `Onarimda` iken `ConfirmAction`, `Kayip` seçiliyken `ConfirmDanger` açılır; onaylanınca rapor `IsResolved = 1` ve kopya yeni durumuna geçer.
 - [ ] **Kaynak Talepleri (Salt Okunur):** Üye talepleri listesi güncel görünür.

@@ -8,13 +8,15 @@
 
 - **Rol Bazlı Portallar (`RoleId` 1–8) & Misafir Erişimi:**
   - **Yönetici (`1`):** Tüm 8 operasyonel/yönetim modülü + `Hesabım` (9 sekme).
-  - **Referans / Banko (`2`):** Ödünç verme, iade, geri çağırma, ceza tahsilatı, hazır rezervasyon yönetimi ve hasar çözümü (3 sekme).
+  - **Referans / Banko (`2`):** Ödünç verme, iade, geri çağırma, ceza tahsilatı, bekleyen rezervasyonu onaylayıp kopya ayırma, hazır rezervasyonu teslim etme/iptal etme ve hasar çözümü (3 sekme).
   - **Katalogcu (`3`):** Fiziksel kaynak, kategori ve barkod/raf bazlı kopya yönetimi (2 sekme).
   - **Arşivci (`4`):** Kurumsal arşiv belgeleri, koleksiyon ve erişim koşulları (2 sekme).
   - **Elektronik Kaynaklar (`5`):** E-kitap, e-dergi, veritabanı, erişim URL ve lisans tarihleri (2 sekme).
   - **Satın Alma (`6`):** Üye taleplerini onaylama/reddetme ve tedarikçi sipariş takibi (2 sekme).
   - **Üyeler (`7` Öğrenci, `8` Akademisyen):** Katalog arama, aktif/geçmiş ödünçler & süre uzatma, rezervasyonlar, cezalar, okuma listeleri, zorunlu alanlı/silinebilir kaynak talepleri ve profil güncelleme (7 sekme).
   - **Misafir Modu:** Giriş yapmadan yalnızca katalog arama ve aktif e-kaynak erişimi.
+- **Türkçe Karakter & Yazım Hatası Toleranslı Arama:**
+  - Katalog ve personel arama ekranları Türkçe karakter katlama (`ç/ğ/ı/ö/ş/ü`) ve yazım hatası toleransı (`Damerau-Levenshtein`) içerir; örneğin `Suc` veya `Sue` aramaları `Suç ve Ceza` kaydını sonuçlarda gösterir.
 - **Akıllı İş Kuralları (SQL Saklı Yordam & Görünümler):**
   - `Lisans`, `YuksekLisansDoktora`, `OgretimUyesi`, `OgretimUyesiYariZamanli`, `IdariPersonel` ve `ILL` profillerine göre otomatik limit ve süre hesabı.
   - Saat `16:00` sonrası `RezervMateryal` ödünçlerinde ertesi gün `09:30` teslim kuralı.

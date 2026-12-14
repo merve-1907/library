@@ -15,12 +15,9 @@ namespace LibraryOtomation
 								 INNER JOIN dbo.Roles r ON u.RoleId = r.RoleId
 								 INNER JOIN dbo.MemberRules mr ON u.MemberRuleId = mr.MemberRuleId
 								 WHERE u.IsActive = 1
-								   AND (@Keyword = N''
-									 OR u.FullName LIKE @Pattern OR u.Email LIKE @Pattern OR u.StudentOrStaffNo LIKE @Pattern)
 								 ORDER BY u.FullName";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
-			return ExecuteQuery(sql, Param("@Keyword", trimmed), Param("@Pattern", "%" + trimmed + "%"));
+			return FilterByFuzzySearch(ExecuteQuery(sql), keyword, "FullName", "Email", "StudentOrStaffNo", "RoleName", "RuleName");
 		}
 
 		public static DataTable GetLoanableCopies(string keyword)
@@ -30,11 +27,9 @@ namespace LibraryOtomation
 								 INNER JOIN dbo.Resources r ON pc.ResourceId = r.ResourceId
 								 WHERE pc.IsLoanable = 1
 								   AND pc.Status IN (N'Rafta', N'Rezerve')
-								   AND (@Keyword = N'' OR pc.Barcode LIKE @Pattern OR r.Title LIKE @Pattern OR pc.ShelfCode LIKE @Pattern)
 								 ORDER BY r.Title, pc.Barcode";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
-			return ExecuteQuery(sql, Param("@Keyword", trimmed), Param("@Pattern", "%" + trimmed + "%"));
+			return FilterByFuzzySearch(ExecuteQuery(sql), keyword, "Barcode", "Title", "ShelfCode", "MaterialKind");
 		}
 
 		public static void RecallLoan(int loanId)
@@ -241,6 +236,113 @@ namespace LibraryOtomation
 			}
 		}
 
+		public static string PreparePendingReservation(int reservationId)
+		{
+			using (SqlConnection connection = GetConnection())
+			{
+				connection.Open();
+				using (SqlTransaction tx = connection.BeginTransaction())
+				{
+					try
+					{
+						int resourceId = 0;
+						int userId = 0;
+						string status = null;
+						string email = null;
+						string title = null;
+
+						using (SqlCommand resCmd = new SqlCommand(
+							@"SELECT rv.ResourceId, rv.UserId, rv.Status, u.Email, r.Title
+							  FROM dbo.Reservations rv WITH (UPDLOCK, HOLDLOCK)
+							  INNER JOIN dbo.Users u ON rv.UserId = u.UserId
+							  INNER JOIN dbo.Resources r ON rv.ResourceId = r.ResourceId
+							  WHERE rv.ReservationId = @ReservationId",
+							connection, tx))
+						{
+							resCmd.Parameters.Add(Param("@ReservationId", reservationId));
+							using (SqlDataReader reader = resCmd.ExecuteReader())
+							{
+								if (!reader.Read())
+									throw new InvalidOperationException("Rezervasyon kaydı bulunamadı.");
+
+								resourceId = Convert.ToInt32(reader["ResourceId"]);
+								userId = Convert.ToInt32(reader["UserId"]);
+								status = Convert.ToString(reader["Status"]);
+								email = Convert.ToString(reader["Email"]);
+								title = Convert.ToString(reader["Title"]);
+							}
+						}
+
+						if (!string.Equals(status, "Beklemede", StringComparison.OrdinalIgnoreCase))
+							throw new InvalidOperationException("Yalnızca 'Beklemede' durumundaki rezervasyonlar onaylanabilir.");
+
+						int copyId = 0;
+						string barcode = null;
+
+						using (SqlCommand copyCmd = new SqlCommand(
+							@"SELECT TOP 1 CopyId, Barcode
+							  FROM dbo.PhysicalCopies WITH (UPDLOCK, HOLDLOCK)
+							  WHERE ResourceId = @ResourceId AND IsLoanable = 1 AND Status = N'Rafta'
+							  ORDER BY CopyId ASC",
+							connection, tx))
+						{
+							copyCmd.Parameters.Add(Param("@ResourceId", resourceId));
+							using (SqlDataReader reader = copyCmd.ExecuteReader())
+							{
+								if (reader.Read())
+								{
+									copyId = Convert.ToInt32(reader["CopyId"]);
+									barcode = Convert.ToString(reader["Barcode"]);
+								}
+							}
+						}
+
+						if (copyId == 0)
+							throw new InvalidOperationException("Bu kaynağın rafta ödünç verilebilir boş kopyası bulunmuyor. İade alındığında rezervasyon sıradaki üyeye otomatik atanacaktır.");
+
+						using (SqlCommand updateResCmd = new SqlCommand(
+							@"UPDATE dbo.Reservations
+							  SET Status = N'Hazir', AssignedCopyId = @CopyId, ReadyUntil = DATEADD(DAY, 2, SYSDATETIME())
+							  WHERE ReservationId = @ReservationId",
+							connection, tx))
+						{
+							updateResCmd.Parameters.Add(Param("@CopyId", copyId));
+							updateResCmd.Parameters.Add(Param("@ReservationId", reservationId));
+							updateResCmd.ExecuteNonQuery();
+						}
+
+						using (SqlCommand updateCopyCmd = new SqlCommand(
+							"UPDATE dbo.PhysicalCopies SET Status = N'Rezerve' WHERE CopyId = @CopyId",
+							connection, tx))
+						{
+							updateCopyCmd.Parameters.Add(Param("@CopyId", copyId));
+							updateCopyCmd.ExecuteNonQuery();
+						}
+
+						using (SqlCommand mailCmd = new SqlCommand(
+							@"INSERT INTO dbo.MailQueue (UserId, ToEmail, MailType, Subject, Body)
+							  VALUES (@UserId, @ToEmail, N'Rezervasyon', @Subject, @Body)",
+							connection, tx))
+						{
+							mailCmd.Parameters.Add(Param("@UserId", userId));
+							mailCmd.Parameters.Add(Param("@ToEmail", email));
+							mailCmd.Parameters.Add(Param("@Subject", "Rezerve Ettiğiniz Kaynak Hazır"));
+							mailCmd.Parameters.Add(Param("@Body", "\"" + title + "\" kaynağı bankoda ayrılmıştır (Barkod: " + barcode + "). 2 gün içinde teslim alabilirsiniz."));
+							mailCmd.ExecuteNonQuery();
+						}
+
+						tx.Commit();
+						return barcode;
+					}
+					catch
+					{
+						tx.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
 		public static DataTable GetDamageReports(bool unresolvedOnly)
 		{
 			const string sql = @"SELECT d.DamageReportId, d.CopyId, pc.Barcode, r.Title, pc.Status AS CopyStatus,
@@ -320,13 +422,9 @@ namespace LibraryOtomation
 								 FROM dbo.Resources r
 								 INNER JOIN dbo.Categories c ON r.CategoryId = c.CategoryId
 								 WHERE r.ResourceType = N'Fiziksel'
-								   AND (@Keyword = N''
-									 OR r.Title LIKE @Pattern OR r.Author LIKE @Pattern
-									 OR r.Publisher LIKE @Pattern OR r.ISBN_ISSN LIKE @Pattern)
 								 ORDER BY r.Title";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
-			return ExecuteQuery(sql, Param("@Keyword", trimmed), Param("@Pattern", "%" + trimmed + "%"));
+			return FilterByFuzzySearch(ExecuteQuery(sql), keyword, "Title", "Author", "Publisher", "ISBN_ISSN", "CategoryName");
 		}
 
 		public static DataTable GetCopiesByResource(int resourceId)
@@ -462,13 +560,9 @@ namespace LibraryOtomation
 								 INNER JOIN dbo.ArchiveItems a ON r.ResourceId = a.ResourceId
 								 INNER JOIN dbo.Categories c ON r.CategoryId = c.CategoryId
 								 WHERE r.ResourceType = N'Arsiv'
-								   AND (@Keyword = N''
-									 OR r.Title LIKE @Pattern OR a.ArchiveCode LIKE @Pattern
-									 OR a.CollectionName LIKE @Pattern OR a.PhysicalLocation LIKE @Pattern)
 								 ORDER BY a.ArchiveCode";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
-			return ExecuteQuery(sql, Param("@Keyword", trimmed), Param("@Pattern", "%" + trimmed + "%"));
+			return FilterByFuzzySearch(ExecuteQuery(sql), keyword, "Title", "ArchiveCode", "CollectionName", "PhysicalLocation", "Author");
 		}
 
 		public static void CreateArchiveItem(string title, string author, string publisher, int? publicationYear, int categoryId, string description, string archiveCode, string collectionName, string documentDateStr, string physicalLocation, string digitalFilePath, string accessCondition, int createdByUserId)
@@ -630,13 +724,9 @@ namespace LibraryOtomation
 								 INNER JOIN dbo.ElectronicResources e ON r.ResourceId = e.ResourceId
 								 INNER JOIN dbo.Categories c ON r.CategoryId = c.CategoryId
 								 WHERE r.ResourceType = N'Elektronik'
-								   AND (@Keyword = N''
-									 OR r.Title LIKE @Pattern OR r.Author LIKE @Pattern
-									 OR r.Publisher LIKE @Pattern OR e.SubType LIKE @Pattern)
 								 ORDER BY r.Title";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
-			return ExecuteQuery(sql, Param("@Keyword", trimmed), Param("@Pattern", "%" + trimmed + "%"));
+			return FilterByFuzzySearch(ExecuteQuery(sql), keyword, "Title", "Author", "Publisher", "SubType", "ISBN_ISSN");
 		}
 
 		public static void CreateElectronicResource(string title, string author, string publisher, int? publicationYear, string isbnIssn, int categoryId, string description, string subType, string accessUrl, DateTime licenseStart, DateTime licenseEnd, bool isActive, int createdByUserId)
@@ -947,13 +1037,9 @@ namespace LibraryOtomation
 								 FROM dbo.Users u
 								 INNER JOIN dbo.Roles r ON u.RoleId = r.RoleId
 								 INNER JOIN dbo.MemberRules mr ON u.MemberRuleId = mr.MemberRuleId
-								 WHERE (@Keyword = N''
-									 OR u.FullName LIKE @Pattern OR u.Email LIKE @Pattern
-									 OR u.StudentOrStaffNo LIKE @Pattern OR r.RoleName LIKE @Pattern)
 								 ORDER BY u.RoleId, u.FullName";
 
-			string trimmed = (keyword ?? string.Empty).Trim();
-			return ExecuteQuery(sql, Param("@Keyword", trimmed), Param("@Pattern", "%" + trimmed + "%"));
+			return FilterByFuzzySearch(ExecuteQuery(sql), keyword, "FullName", "Email", "StudentOrStaffNo", "RoleName", "RuleName");
 		}
 
 		public static void CreateUserByAdmin(string fullName, string email, string tempPassword, string studentOrStaffNo, string phone, int roleId, int memberRuleId, bool mustChangePassword)

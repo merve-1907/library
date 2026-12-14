@@ -884,6 +884,11 @@ namespace LibraryOtomation
 
 		public static DataTable GetAllResourceRequests(string statusFilter)
 		{
+			return GetAllResourceRequests(statusFilter, null);
+		}
+
+		public static DataTable GetAllResourceRequests(string statusFilter, string keyword)
+		{
 			const string sql = @"SELECT rr.RequestId, rr.RequestedByUserId, u.FullName AS RequestedBy, u.Email,
 										rr.Title, rr.Author, rr.Publisher, rr.ISBN_ISSN,
 										rr.SuggestedType, rr.Justification, rr.Status, rr.CreatedAt
@@ -895,14 +900,175 @@ namespace LibraryOtomation
 			SqlParameter statusParam = new SqlParameter("@Status", SqlDbType.NVarChar, 25);
 			statusParam.Value = string.IsNullOrWhiteSpace(statusFilter) ? (object)DBNull.Value : statusFilter.Trim();
 
-			return ExecuteQuery(sql, statusParam);
+			return FilterByFuzzySearch(
+				ExecuteQuery(sql, statusParam),
+				keyword,
+				"Title", "Author", "Publisher", "ISBN_ISSN", "RequestedBy", "Justification", "SuggestedType");
+		}
+
+		private static bool IsValidRequestStatus(string status)
+		{
+			return status == "Beklemede"
+				|| status == "Onaylandi"
+				|| status == "Reddedildi"
+				|| status == "Satinalmada"
+				|| status == "Tamamlandi";
+		}
+
+		private static void QueueRequestStatusMail(SqlConnection connection, SqlTransaction tx, int userId, string toEmail, string title, string newStatus)
+		{
+			if (string.IsNullOrWhiteSpace(toEmail))
+				return;
+
+			string subject;
+			string body;
+			switch (newStatus)
+			{
+				case "Onaylandi":
+					subject = "Kaynak Talebiniz Onaylandı";
+					body = "\"" + title + "\" için oluşturduğunuz kaynak talebi onaylanmıştır.";
+					break;
+				case "Reddedildi":
+					subject = "Kaynak Talebiniz Hakkında";
+					body = "\"" + title + "\" için oluşturduğunuz kaynak talebi reddedilmiştir.";
+					break;
+				case "Satinalmada":
+					subject = "Kaynak Talebiniz Satın Alma Sürecinde";
+					body = "\"" + title + "\" için oluşturduğunuz kaynak talebi satın alma sürecine alınmıştır.";
+					break;
+				case "Tamamlandi":
+					subject = "Talep Ettiğiniz Kaynak Tamamlandı";
+					body = "\"" + title + "\" için oluşturduğunuz kaynak talebi tamamlanmıştır.";
+					break;
+				default:
+					return;
+			}
+
+			using (SqlCommand mailCmd = new SqlCommand(
+				@"INSERT INTO dbo.MailQueue (UserId, ToEmail, MailType, Subject, Body)
+				  VALUES (@UserId, @ToEmail, N'Bilgi', @Subject, @Body)",
+				connection, tx))
+			{
+				mailCmd.Parameters.Add(Param("@UserId", userId));
+				mailCmd.Parameters.Add(Param("@ToEmail", toEmail));
+				mailCmd.Parameters.Add(Param("@Subject", subject));
+				mailCmd.Parameters.Add(Param("@Body", body));
+				mailCmd.ExecuteNonQuery();
+			}
 		}
 
 		public static void UpdateResourceRequestStatus(int requestId, string status)
 		{
-			ExecuteNonQuery("UPDATE dbo.ResourceRequests SET Status = @Status WHERE RequestId = @RequestId",
-				Param("@Status", status),
-				Param("@RequestId", requestId));
+			if (!IsValidRequestStatus(status))
+				throw new InvalidOperationException("Geçersiz kaynak talebi durumu seçildi.");
+
+			using (SqlConnection connection = GetConnection())
+			{
+				connection.Open();
+				using (SqlTransaction tx = connection.BeginTransaction())
+				{
+					try
+					{
+						int requestedByUserId;
+						string email;
+						string title;
+						string currentStatus;
+
+						using (SqlCommand selectCmd = new SqlCommand(
+							@"SELECT rr.RequestedByUserId, u.Email, rr.Title, rr.Status
+							  FROM dbo.ResourceRequests rr WITH (UPDLOCK, HOLDLOCK)
+							  INNER JOIN dbo.Users u ON rr.RequestedByUserId = u.UserId
+							  WHERE rr.RequestId = @RequestId",
+							connection, tx))
+						{
+							selectCmd.Parameters.Add(Param("@RequestId", requestId));
+							using (SqlDataReader reader = selectCmd.ExecuteReader())
+							{
+								if (!reader.Read())
+									throw new InvalidOperationException("Kaynak talebi bulunamadı.");
+
+								requestedByUserId = Convert.ToInt32(reader["RequestedByUserId"]);
+								email = Convert.ToString(reader["Email"]);
+								title = Convert.ToString(reader["Title"]);
+								currentStatus = Convert.ToString(reader["Status"]);
+							}
+						}
+
+						if (string.Equals(currentStatus, status, StringComparison.OrdinalIgnoreCase))
+							throw new InvalidOperationException("Bu talep zaten '" + currentStatus + "' durumunda.");
+
+						if (status == "Reddedildi" || status == "Beklemede")
+						{
+							using (SqlCommand activeOrderCmd = new SqlCommand(
+								"SELECT COUNT(*) FROM dbo.PurchaseOrders WHERE RequestId = @RequestId AND Status = N'SiparisVerildi'",
+								connection, tx))
+							{
+								activeOrderCmd.Parameters.Add(Param("@RequestId", requestId));
+								if (Convert.ToInt32(activeOrderCmd.ExecuteScalar()) > 0)
+									throw new InvalidOperationException("Bu talebe bağlı aktif satın alma siparişi varken durumu değiştirilemez; önce siparişi iptal edin veya teslim alın.");
+							}
+						}
+
+						using (SqlCommand updateCmd = new SqlCommand(
+							"UPDATE dbo.ResourceRequests SET Status = @Status WHERE RequestId = @RequestId",
+							connection, tx))
+						{
+							updateCmd.Parameters.Add(Param("@Status", status));
+							updateCmd.Parameters.Add(Param("@RequestId", requestId));
+							updateCmd.ExecuteNonQuery();
+						}
+
+						QueueRequestStatusMail(connection, tx, requestedByUserId, email, title, status);
+						tx.Commit();
+					}
+					catch
+					{
+						tx.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
+		public static void DeleteResourceRequestByStaff(int requestId)
+		{
+			using (SqlConnection connection = GetConnection())
+			{
+				connection.Open();
+				using (SqlTransaction tx = connection.BeginTransaction())
+				{
+					try
+					{
+						using (SqlCommand orderCheckCmd = new SqlCommand(
+							"SELECT COUNT(*) FROM dbo.PurchaseOrders WHERE RequestId = @RequestId",
+							connection, tx))
+						{
+							orderCheckCmd.Parameters.Add(Param("@RequestId", requestId));
+							if (Convert.ToInt32(orderCheckCmd.ExecuteScalar()) > 0)
+								throw new InvalidOperationException("Bu talebe bağlı satın alma siparişi bulunduğu için talep silinemez.");
+						}
+
+						int affected;
+						using (SqlCommand deleteCmd = new SqlCommand(
+							"DELETE FROM dbo.ResourceRequests WHERE RequestId = @RequestId",
+							connection, tx))
+						{
+							deleteCmd.Parameters.Add(Param("@RequestId", requestId));
+							affected = deleteCmd.ExecuteNonQuery();
+						}
+
+						if (affected == 0)
+							throw new InvalidOperationException("Silinecek kaynak talebi bulunamadı.");
+
+						tx.Commit();
+					}
+					catch
+					{
+						tx.Rollback();
+						throw;
+					}
+				}
+			}
 		}
 
 		public static DataTable GetPurchaseOrders(string statusFilter)
@@ -936,6 +1102,37 @@ namespace LibraryOtomation
 				{
 					try
 					{
+						int requestedByUserId = 0;
+						string requesterEmail = null;
+						string reqTitle = null;
+						string reqStatus = null;
+
+						if (requestId.HasValue)
+						{
+							using (SqlCommand reqSelectCmd = new SqlCommand(
+								@"SELECT rr.RequestedByUserId, u.Email, rr.Title, rr.Status
+								  FROM dbo.ResourceRequests rr WITH (UPDLOCK, HOLDLOCK)
+								  INNER JOIN dbo.Users u ON rr.RequestedByUserId = u.UserId
+								  WHERE rr.RequestId = @RequestId",
+								connection, tx))
+							{
+								reqSelectCmd.Parameters.Add(Param("@RequestId", requestId.Value));
+								using (SqlDataReader reader = reqSelectCmd.ExecuteReader())
+								{
+									if (!reader.Read())
+										throw new InvalidOperationException("Bağlı kaynak talebi bulunamadı.");
+
+									requestedByUserId = Convert.ToInt32(reader["RequestedByUserId"]);
+									requesterEmail = Convert.ToString(reader["Email"]);
+									reqTitle = Convert.ToString(reader["Title"]);
+									reqStatus = Convert.ToString(reader["Status"]);
+								}
+							}
+
+							if (reqStatus == "Reddedildi" || reqStatus == "Tamamlandi")
+								throw new InvalidOperationException("Reddedilmiş veya tamamlanmış bir talep için satın alma siparişi oluşturulamaz.");
+						}
+
 						using (SqlCommand orderCmd = new SqlCommand(
 							@"INSERT INTO dbo.PurchaseOrders
 							  (RequestId, CreatedByUserId, SupplierName, ResourceTitle, Quantity, UnitPrice, Status)
@@ -960,6 +1157,9 @@ namespace LibraryOtomation
 								reqCmd.Parameters.Add(Param("@RequestId", requestId.Value));
 								reqCmd.ExecuteNonQuery();
 							}
+
+							if (!string.Equals(reqStatus, "Satinalmada", StringComparison.OrdinalIgnoreCase))
+								QueueRequestStatusMail(connection, tx, requestedByUserId, requesterEmail, reqTitle, "Satinalmada");
 						}
 
 						tx.Commit();
@@ -982,13 +1182,35 @@ namespace LibraryOtomation
 				{
 					try
 					{
-						object reqIdObj;
+						int? linkedRequestId = null;
+						int requestedByUserId = 0;
+						string requesterEmail = null;
+						string reqTitle = null;
+						string reqStatus = null;
+
 						using (SqlCommand selectCmd = new SqlCommand(
-							"SELECT RequestId FROM dbo.PurchaseOrders WHERE OrderId = @OrderId",
+							@"SELECT po.RequestId, rr.RequestedByUserId, u.Email, rr.Title, rr.Status
+							  FROM dbo.PurchaseOrders po WITH (UPDLOCK, HOLDLOCK)
+							  LEFT JOIN dbo.ResourceRequests rr ON po.RequestId = rr.RequestId
+							  LEFT JOIN dbo.Users u ON rr.RequestedByUserId = u.UserId
+							  WHERE po.OrderId = @OrderId",
 							connection, tx))
 						{
 							selectCmd.Parameters.Add(Param("@OrderId", orderId));
-							reqIdObj = selectCmd.ExecuteScalar();
+							using (SqlDataReader reader = selectCmd.ExecuteReader())
+							{
+								if (!reader.Read())
+									throw new InvalidOperationException("Satın alma siparişi bulunamadı.");
+
+								if (reader["RequestId"] != DBNull.Value)
+								{
+									linkedRequestId = Convert.ToInt32(reader["RequestId"]);
+									requestedByUserId = Convert.ToInt32(reader["RequestedByUserId"]);
+									requesterEmail = Convert.ToString(reader["Email"]);
+									reqTitle = Convert.ToString(reader["Title"]);
+									reqStatus = Convert.ToString(reader["Status"]);
+								}
+							}
 						}
 
 						using (SqlCommand updateCmd = new SqlCommand(
@@ -1003,14 +1225,40 @@ namespace LibraryOtomation
 							updateCmd.ExecuteNonQuery();
 						}
 
-						if (status == "TeslimAlindi" && reqIdObj != null && reqIdObj != DBNull.Value)
+						if (linkedRequestId.HasValue)
 						{
-							using (SqlCommand reqCmd = new SqlCommand(
-								"UPDATE dbo.ResourceRequests SET Status = N'Tamamlandi' WHERE RequestId = @RequestId",
-								connection, tx))
+							if (status == "TeslimAlindi")
 							{
-								reqCmd.Parameters.Add(Param("@RequestId", Convert.ToInt32(reqIdObj)));
-								reqCmd.ExecuteNonQuery();
+								using (SqlCommand reqCmd = new SqlCommand(
+									"UPDATE dbo.ResourceRequests SET Status = N'Tamamlandi' WHERE RequestId = @RequestId",
+									connection, tx))
+								{
+									reqCmd.Parameters.Add(Param("@RequestId", linkedRequestId.Value));
+									reqCmd.ExecuteNonQuery();
+								}
+
+								if (!string.Equals(reqStatus, "Tamamlandi", StringComparison.OrdinalIgnoreCase))
+									QueueRequestStatusMail(connection, tx, requestedByUserId, requesterEmail, reqTitle, "Tamamlandi");
+							}
+							else if (status == "Iptal" && string.Equals(reqStatus, "Satinalmada", StringComparison.OrdinalIgnoreCase))
+							{
+								using (SqlCommand remainingCmd = new SqlCommand(
+									@"SELECT COUNT(*) FROM dbo.PurchaseOrders
+									  WHERE RequestId = @RequestId AND Status IN (N'SiparisVerildi', N'TeslimAlindi')",
+									connection, tx))
+								{
+									remainingCmd.Parameters.Add(Param("@RequestId", linkedRequestId.Value));
+									if (Convert.ToInt32(remainingCmd.ExecuteScalar()) == 0)
+									{
+										using (SqlCommand revertCmd = new SqlCommand(
+											"UPDATE dbo.ResourceRequests SET Status = N'Onaylandi' WHERE RequestId = @RequestId",
+											connection, tx))
+										{
+											revertCmd.Parameters.Add(Param("@RequestId", linkedRequestId.Value));
+											revertCmd.ExecuteNonQuery();
+										}
+									}
+								}
 							}
 						}
 

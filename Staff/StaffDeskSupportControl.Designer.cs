@@ -42,6 +42,18 @@ namespace LibraryOtomation.Staff
 			this.chkUnresolvedDamageOnly = new System.Windows.Forms.CheckBox();
 			this.tabRequestsView = new System.Windows.Forms.TabPage();
 			this.dgvRequestsReadOnly = new System.Windows.Forms.DataGridView();
+			this.pnlReqActions = new System.Windows.Forms.Panel();
+			this.btnApproveRequest = new System.Windows.Forms.Button();
+			this.btnRejectRequest = new System.Windows.Forms.Button();
+			this.btnCompleteRequest = new System.Windows.Forms.Button();
+			this.btnResetPendingRequest = new System.Windows.Forms.Button();
+			this.btnDeleteRequest = new System.Windows.Forms.Button();
+			this.pnlReqFilter = new System.Windows.Forms.Panel();
+			this.lblReqStatusFilter = new System.Windows.Forms.Label();
+			this.cmbReqStatus = new System.Windows.Forms.ComboBox();
+			this.txtReqSearch = new System.Windows.Forms.TextBox();
+			this.btnReqSearch = new System.Windows.Forms.Button();
+			this.btnReqClear = new System.Windows.Forms.Button();
 			this.subTabs.SuspendLayout();
 			this.tabFinesMgmt.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.dgvFines)).BeginInit();
@@ -57,6 +69,8 @@ namespace LibraryOtomation.Staff
 			this.pnlDamageFilter.SuspendLayout();
 			this.tabRequestsView.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)(this.dgvRequestsReadOnly)).BeginInit();
+			this.pnlReqActions.SuspendLayout();
+			this.pnlReqFilter.SuspendLayout();
 			this.SuspendLayout();
 			// 
 			// subTabs
@@ -312,20 +326,138 @@ namespace LibraryOtomation.Staff
 			// tabRequestsView
 			// 
 			this.tabRequestsView.Controls.Add(this.dgvRequestsReadOnly);
+			this.tabRequestsView.Controls.Add(this.pnlReqActions);
+			this.tabRequestsView.Controls.Add(this.pnlReqFilter);
 			this.tabRequestsView.Location = new System.Drawing.Point(4, 22);
 			this.tabRequestsView.Name = "tabRequestsView";
 			this.tabRequestsView.Size = new System.Drawing.Size(892, 574);
 			this.tabRequestsView.TabIndex = 3;
-			this.tabRequestsView.Text = "Kaynak Talepleri (Liste)";
+			this.tabRequestsView.Text = "Kaynak Talepleri";
 			// 
 			// dgvRequestsReadOnly
 			// 
 			this.dgvRequestsReadOnly.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 			this.dgvRequestsReadOnly.Dock = System.Windows.Forms.DockStyle.Fill;
-			this.dgvRequestsReadOnly.Location = new System.Drawing.Point(0, 0);
+			this.dgvRequestsReadOnly.Location = new System.Drawing.Point(0, 46);
 			this.dgvRequestsReadOnly.Name = "dgvRequestsReadOnly";
-			this.dgvRequestsReadOnly.Size = new System.Drawing.Size(892, 574);
-			this.dgvRequestsReadOnly.TabIndex = 0;
+			this.dgvRequestsReadOnly.Size = new System.Drawing.Size(892, 472);
+			this.dgvRequestsReadOnly.TabIndex = 1;
+			// 
+			// pnlReqActions
+			// 
+			this.pnlReqActions.Controls.Add(this.btnApproveRequest);
+			this.pnlReqActions.Controls.Add(this.btnRejectRequest);
+			this.pnlReqActions.Controls.Add(this.btnCompleteRequest);
+			this.pnlReqActions.Controls.Add(this.btnResetPendingRequest);
+			this.pnlReqActions.Controls.Add(this.btnDeleteRequest);
+			this.pnlReqActions.Dock = System.Windows.Forms.DockStyle.Bottom;
+			this.pnlReqActions.Location = new System.Drawing.Point(0, 518);
+			this.pnlReqActions.Name = "pnlReqActions";
+			this.pnlReqActions.Size = new System.Drawing.Size(892, 56);
+			this.pnlReqActions.TabIndex = 2;
+			// 
+			// btnApproveRequest
+			// 
+			this.btnApproveRequest.Location = new System.Drawing.Point(14, 11);
+			this.btnApproveRequest.Name = "btnApproveRequest";
+			this.btnApproveRequest.Size = new System.Drawing.Size(120, 34);
+			this.btnApproveRequest.TabIndex = 0;
+			this.btnApproveRequest.Text = "Onayla";
+			this.btnApproveRequest.Click += new System.EventHandler(this.btnApproveRequest_Click);
+			// 
+			// btnRejectRequest
+			// 
+			this.btnRejectRequest.Location = new System.Drawing.Point(144, 11);
+			this.btnRejectRequest.Name = "btnRejectRequest";
+			this.btnRejectRequest.Size = new System.Drawing.Size(120, 34);
+			this.btnRejectRequest.TabIndex = 1;
+			this.btnRejectRequest.Text = "Reddet";
+			this.btnRejectRequest.Click += new System.EventHandler(this.btnRejectRequest_Click);
+			// 
+			// btnCompleteRequest
+			// 
+			this.btnCompleteRequest.Location = new System.Drawing.Point(274, 11);
+			this.btnCompleteRequest.Name = "btnCompleteRequest";
+			this.btnCompleteRequest.Size = new System.Drawing.Size(170, 34);
+			this.btnCompleteRequest.TabIndex = 2;
+			this.btnCompleteRequest.Text = "Tamamlandı İşaretle";
+			this.btnCompleteRequest.Click += new System.EventHandler(this.btnCompleteRequest_Click);
+			// 
+			// btnResetPendingRequest
+			// 
+			this.btnResetPendingRequest.Location = new System.Drawing.Point(454, 11);
+			this.btnResetPendingRequest.Name = "btnResetPendingRequest";
+			this.btnResetPendingRequest.Size = new System.Drawing.Size(130, 34);
+			this.btnResetPendingRequest.TabIndex = 3;
+			this.btnResetPendingRequest.Text = "Beklemeye Al";
+			this.btnResetPendingRequest.Click += new System.EventHandler(this.btnResetPendingRequest_Click);
+			// 
+			// btnDeleteRequest
+			// 
+			this.btnDeleteRequest.Location = new System.Drawing.Point(594, 11);
+			this.btnDeleteRequest.Name = "btnDeleteRequest";
+			this.btnDeleteRequest.Size = new System.Drawing.Size(120, 34);
+			this.btnDeleteRequest.TabIndex = 4;
+			this.btnDeleteRequest.Text = "Talebi Sil";
+			this.btnDeleteRequest.Click += new System.EventHandler(this.btnDeleteRequest_Click);
+			// 
+			// pnlReqFilter
+			// 
+			this.pnlReqFilter.Controls.Add(this.btnReqClear);
+			this.pnlReqFilter.Controls.Add(this.btnReqSearch);
+			this.pnlReqFilter.Controls.Add(this.txtReqSearch);
+			this.pnlReqFilter.Controls.Add(this.cmbReqStatus);
+			this.pnlReqFilter.Controls.Add(this.lblReqStatusFilter);
+			this.pnlReqFilter.Dock = System.Windows.Forms.DockStyle.Top;
+			this.pnlReqFilter.Location = new System.Drawing.Point(0, 0);
+			this.pnlReqFilter.Name = "pnlReqFilter";
+			this.pnlReqFilter.Size = new System.Drawing.Size(892, 46);
+			this.pnlReqFilter.TabIndex = 0;
+			// 
+			// lblReqStatusFilter
+			// 
+			this.lblReqStatusFilter.AutoSize = true;
+			this.lblReqStatusFilter.Location = new System.Drawing.Point(14, 15);
+			this.lblReqStatusFilter.Name = "lblReqStatusFilter";
+			this.lblReqStatusFilter.Size = new System.Drawing.Size(42, 13);
+			this.lblReqStatusFilter.TabIndex = 0;
+			this.lblReqStatusFilter.Text = "Durum:";
+			// 
+			// cmbReqStatus
+			// 
+			this.cmbReqStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+			this.cmbReqStatus.FormattingEnabled = true;
+			this.cmbReqStatus.Location = new System.Drawing.Point(64, 12);
+			this.cmbReqStatus.Name = "cmbReqStatus";
+			this.cmbReqStatus.Size = new System.Drawing.Size(145, 21);
+			this.cmbReqStatus.TabIndex = 1;
+			this.cmbReqStatus.SelectedIndexChanged += new System.EventHandler(this.ReqFilter_Changed);
+			// 
+			// txtReqSearch
+			// 
+			this.txtReqSearch.Location = new System.Drawing.Point(221, 12);
+			this.txtReqSearch.Name = "txtReqSearch";
+			this.txtReqSearch.Size = new System.Drawing.Size(310, 20);
+			this.txtReqSearch.TabIndex = 2;
+			this.txtReqSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtReqSearch_KeyDown);
+			// 
+			// btnReqSearch
+			// 
+			this.btnReqSearch.Location = new System.Drawing.Point(541, 10);
+			this.btnReqSearch.Name = "btnReqSearch";
+			this.btnReqSearch.Size = new System.Drawing.Size(90, 26);
+			this.btnReqSearch.TabIndex = 3;
+			this.btnReqSearch.Text = "Ara";
+			this.btnReqSearch.Click += new System.EventHandler(this.btnReqSearch_Click);
+			// 
+			// btnReqClear
+			// 
+			this.btnReqClear.Location = new System.Drawing.Point(639, 10);
+			this.btnReqClear.Name = "btnReqClear";
+			this.btnReqClear.Size = new System.Drawing.Size(95, 26);
+			this.btnReqClear.TabIndex = 4;
+			this.btnReqClear.Text = "Temizle";
+			this.btnReqClear.Click += new System.EventHandler(this.btnReqClear_Click);
 			// 
 			// StaffDeskSupportControl
 			// 
@@ -353,6 +485,9 @@ namespace LibraryOtomation.Staff
 			this.pnlDamageFilter.PerformLayout();
 			this.tabRequestsView.ResumeLayout(false);
 			((System.ComponentModel.ISupportInitialize)(this.dgvRequestsReadOnly)).EndInit();
+			this.pnlReqActions.ResumeLayout(false);
+			this.pnlReqFilter.ResumeLayout(false);
+			this.pnlReqFilter.PerformLayout();
 			this.ResumeLayout(false);
 
 		}
@@ -385,6 +520,18 @@ namespace LibraryOtomation.Staff
 		private System.Windows.Forms.ComboBox cmbResolvedStatus;
 		private System.Windows.Forms.Button btnResolveDamage;
 		private System.Windows.Forms.TabPage tabRequestsView;
+		private System.Windows.Forms.Panel pnlReqFilter;
+		private System.Windows.Forms.Label lblReqStatusFilter;
+		private System.Windows.Forms.ComboBox cmbReqStatus;
+		private System.Windows.Forms.TextBox txtReqSearch;
+		private System.Windows.Forms.Button btnReqSearch;
+		private System.Windows.Forms.Button btnReqClear;
 		private System.Windows.Forms.DataGridView dgvRequestsReadOnly;
+		private System.Windows.Forms.Panel pnlReqActions;
+		private System.Windows.Forms.Button btnApproveRequest;
+		private System.Windows.Forms.Button btnRejectRequest;
+		private System.Windows.Forms.Button btnCompleteRequest;
+		private System.Windows.Forms.Button btnResetPendingRequest;
+		private System.Windows.Forms.Button btnDeleteRequest;
 	}
 }

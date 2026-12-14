@@ -19,9 +19,15 @@ namespace LibraryOtomation.Staff
 			this.dgvRequests = new System.Windows.Forms.DataGridView();
 			this.pnlReqActions = new System.Windows.Forms.Panel();
 			this.btnCopyFromRequest = new System.Windows.Forms.Button();
+			this.btnDeleteRequest = new System.Windows.Forms.Button();
+			this.btnResetPendingRequest = new System.Windows.Forms.Button();
+			this.btnCompleteRequest = new System.Windows.Forms.Button();
 			this.btnRejectRequest = new System.Windows.Forms.Button();
 			this.btnApproveRequest = new System.Windows.Forms.Button();
 			this.pnlReqHeader = new System.Windows.Forms.Panel();
+			this.btnReqClear = new System.Windows.Forms.Button();
+			this.btnReqSearch = new System.Windows.Forms.Button();
+			this.txtReqSearch = new System.Windows.Forms.TextBox();
 			this.cmbReqStatus = new System.Windows.Forms.ComboBox();
 			this.lblReqTitle = new System.Windows.Forms.Label();
 			this.dgvOrders = new System.Windows.Forms.DataGridView();
@@ -88,6 +94,9 @@ namespace LibraryOtomation.Staff
 			// pnlReqActions
 			// 
 			this.pnlReqActions.Controls.Add(this.btnCopyFromRequest);
+			this.pnlReqActions.Controls.Add(this.btnDeleteRequest);
+			this.pnlReqActions.Controls.Add(this.btnResetPendingRequest);
+			this.pnlReqActions.Controls.Add(this.btnCompleteRequest);
 			this.pnlReqActions.Controls.Add(this.btnRejectRequest);
 			this.pnlReqActions.Controls.Add(this.btnApproveRequest);
 			this.pnlReqActions.Dock = System.Windows.Forms.DockStyle.Bottom;
@@ -98,18 +107,45 @@ namespace LibraryOtomation.Staff
 			// 
 			// btnCopyFromRequest
 			// 
-			this.btnCopyFromRequest.Location = new System.Drawing.Point(620, 9);
+			this.btnCopyFromRequest.Location = new System.Drawing.Point(662, 9);
 			this.btnCopyFromRequest.Name = "btnCopyFromRequest";
-			this.btnCopyFromRequest.Size = new System.Drawing.Size(266, 32);
-			this.btnCopyFromRequest.TabIndex = 2;
-			this.btnCopyFromRequest.Text = "Seçili Talepten Sipariş Bilgisi Doldur";
+			this.btnCopyFromRequest.Size = new System.Drawing.Size(224, 32);
+			this.btnCopyFromRequest.TabIndex = 5;
+			this.btnCopyFromRequest.Text = "Sipariş Bilgisi Doldur";
 			this.btnCopyFromRequest.Click += new System.EventHandler(this.btnCopyFromRequest_Click);
+			// 
+			// btnDeleteRequest
+			// 
+			this.btnDeleteRequest.Location = new System.Drawing.Point(544, 9);
+			this.btnDeleteRequest.Name = "btnDeleteRequest";
+			this.btnDeleteRequest.Size = new System.Drawing.Size(105, 32);
+			this.btnDeleteRequest.TabIndex = 4;
+			this.btnDeleteRequest.Text = "Talebi Sil";
+			this.btnDeleteRequest.Click += new System.EventHandler(this.btnDeleteRequest_Click);
+			// 
+			// btnResetPendingRequest
+			// 
+			this.btnResetPendingRequest.Location = new System.Drawing.Point(416, 9);
+			this.btnResetPendingRequest.Name = "btnResetPendingRequest";
+			this.btnResetPendingRequest.Size = new System.Drawing.Size(120, 32);
+			this.btnResetPendingRequest.TabIndex = 3;
+			this.btnResetPendingRequest.Text = "Beklemeye Al";
+			this.btnResetPendingRequest.Click += new System.EventHandler(this.btnResetPendingRequest_Click);
+			// 
+			// btnCompleteRequest
+			// 
+			this.btnCompleteRequest.Location = new System.Drawing.Point(248, 9);
+			this.btnCompleteRequest.Name = "btnCompleteRequest";
+			this.btnCompleteRequest.Size = new System.Drawing.Size(160, 32);
+			this.btnCompleteRequest.TabIndex = 2;
+			this.btnCompleteRequest.Text = "Tamamlandı İşaretle";
+			this.btnCompleteRequest.Click += new System.EventHandler(this.btnCompleteRequest_Click);
 			// 
 			// btnRejectRequest
 			// 
-			this.btnRejectRequest.Location = new System.Drawing.Point(168, 9);
+			this.btnRejectRequest.Location = new System.Drawing.Point(130, 9);
 			this.btnRejectRequest.Name = "btnRejectRequest";
-			this.btnRejectRequest.Size = new System.Drawing.Size(145, 32);
+			this.btnRejectRequest.Size = new System.Drawing.Size(110, 32);
 			this.btnRejectRequest.TabIndex = 1;
 			this.btnRejectRequest.Text = "Reddet";
 			this.btnRejectRequest.Click += new System.EventHandler(this.btnRejectRequest_Click);
@@ -118,13 +154,16 @@ namespace LibraryOtomation.Staff
 			// 
 			this.btnApproveRequest.Location = new System.Drawing.Point(12, 9);
 			this.btnApproveRequest.Name = "btnApproveRequest";
-			this.btnApproveRequest.Size = new System.Drawing.Size(146, 32);
+			this.btnApproveRequest.Size = new System.Drawing.Size(110, 32);
 			this.btnApproveRequest.TabIndex = 0;
 			this.btnApproveRequest.Text = "Onayla";
 			this.btnApproveRequest.Click += new System.EventHandler(this.btnApproveRequest_Click);
 			// 
 			// pnlReqHeader
 			// 
+			this.pnlReqHeader.Controls.Add(this.btnReqClear);
+			this.pnlReqHeader.Controls.Add(this.btnReqSearch);
+			this.pnlReqHeader.Controls.Add(this.txtReqSearch);
 			this.pnlReqHeader.Controls.Add(this.cmbReqStatus);
 			this.pnlReqHeader.Controls.Add(this.lblReqTitle);
 			this.pnlReqHeader.Dock = System.Windows.Forms.DockStyle.Top;
@@ -132,6 +171,32 @@ namespace LibraryOtomation.Staff
 			this.pnlReqHeader.Name = "pnlReqHeader";
 			this.pnlReqHeader.Size = new System.Drawing.Size(900, 44);
 			this.pnlReqHeader.TabIndex = 0;
+			// 
+			// btnReqClear
+			// 
+			this.btnReqClear.Location = new System.Drawing.Point(591, 9);
+			this.btnReqClear.Name = "btnReqClear";
+			this.btnReqClear.Size = new System.Drawing.Size(95, 26);
+			this.btnReqClear.TabIndex = 4;
+			this.btnReqClear.Text = "Temizle";
+			this.btnReqClear.Click += new System.EventHandler(this.btnReqClear_Click);
+			// 
+			// btnReqSearch
+			// 
+			this.btnReqSearch.Location = new System.Drawing.Point(488, 9);
+			this.btnReqSearch.Name = "btnReqSearch";
+			this.btnReqSearch.Size = new System.Drawing.Size(95, 26);
+			this.btnReqSearch.TabIndex = 3;
+			this.btnReqSearch.Text = "Ara";
+			this.btnReqSearch.Click += new System.EventHandler(this.btnReqSearch_Click);
+			// 
+			// txtReqSearch
+			// 
+			this.txtReqSearch.Location = new System.Drawing.Point(210, 11);
+			this.txtReqSearch.Name = "txtReqSearch";
+			this.txtReqSearch.Size = new System.Drawing.Size(270, 20);
+			this.txtReqSearch.TabIndex = 2;
+			this.txtReqSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.txtReqSearch_KeyDown);
 			// 
 			// cmbReqStatus
 			// 
@@ -344,11 +409,17 @@ namespace LibraryOtomation.Staff
 		private System.Windows.Forms.SplitContainer splitMain;
 		private System.Windows.Forms.Panel pnlReqHeader;
 		private System.Windows.Forms.Label lblReqTitle;
+		private System.Windows.Forms.TextBox txtReqSearch;
+		private System.Windows.Forms.Button btnReqSearch;
+		private System.Windows.Forms.Button btnReqClear;
 		private System.Windows.Forms.ComboBox cmbReqStatus;
 		private System.Windows.Forms.DataGridView dgvRequests;
 		private System.Windows.Forms.Panel pnlReqActions;
 		private System.Windows.Forms.Button btnApproveRequest;
 		private System.Windows.Forms.Button btnRejectRequest;
+		private System.Windows.Forms.Button btnCompleteRequest;
+		private System.Windows.Forms.Button btnResetPendingRequest;
+		private System.Windows.Forms.Button btnDeleteRequest;
 		private System.Windows.Forms.Button btnCopyFromRequest;
 		private System.Windows.Forms.Panel pnlOrderHeader;
 		private System.Windows.Forms.Label lblOrderSection;

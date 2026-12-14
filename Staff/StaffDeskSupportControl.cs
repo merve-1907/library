@@ -24,15 +24,18 @@ namespace LibraryOtomation.Staff
 			foreach (TabPage page in subTabs.TabPages)
 				page.BackColor = UiTheme.ParchmentBg;
 
-			Panel[] cards = { pnlFinesFilter, pnlFinesActions, pnlResFilter, pnlResActions, pnlDamageFilter, pnlDamageActions };
+			Panel[] cards = { pnlFinesFilter, pnlFinesActions, pnlResFilter, pnlResActions, pnlDamageFilter, pnlDamageActions, pnlReqFilter, pnlReqActions };
 			foreach (Panel card in cards)
 				UiTheme.StyleCard(card);
 
 			lblResStatus.ForeColor = UiTheme.InkMuted;
 			lblResolvedStatus.ForeColor = UiTheme.InkMuted;
+			lblReqStatusFilter.ForeColor = UiTheme.InkMuted;
 
 			UiTheme.StyleComboBox(cmbResStatus);
 			UiTheme.StyleComboBox(cmbResolvedStatus);
+			UiTheme.StyleComboBox(cmbReqStatus);
+			UiTheme.StyleTextBox(txtReqSearch);
 
 			UiTheme.StylePrimaryButton(btnMarkFinePaid);
 			UiTheme.StylePrimaryButton(btnResolveDamage);
@@ -40,6 +43,13 @@ namespace LibraryOtomation.Staff
 			UiTheme.StylePrimaryButton(btnHandoverReservation);
 			UiTheme.StyleDangerButton(btnCancelReservation);
 			UiTheme.StyleSecondaryButton(btnExpireReady);
+			UiTheme.StylePrimaryButton(btnReqSearch);
+			UiTheme.StyleSecondaryButton(btnReqClear);
+			UiTheme.StylePrimaryButton(btnApproveRequest);
+			UiTheme.StyleDangerButton(btnRejectRequest);
+			UiTheme.StylePrimaryButton(btnCompleteRequest);
+			UiTheme.StyleSecondaryButton(btnResetPendingRequest);
+			UiTheme.StyleDangerButton(btnDeleteRequest);
 
 			DataGridView[] grids = { dgvFines, dgvReservations, dgvDamage, dgvRequestsReadOnly };
 			foreach (DataGridView grid in grids)
@@ -59,6 +69,8 @@ namespace LibraryOtomation.Staff
 				cmbResolvedStatus.Items.Clear();
 				cmbResolvedStatus.Items.AddRange(new object[] { "Rafta", "Onarimda", "Kayip" });
 				cmbResolvedStatus.SelectedIndex = 0;
+
+				StaffRequestHelper.PopulateStatusFilter(cmbReqStatus);
 			}
 			finally
 			{
@@ -130,17 +142,9 @@ namespace LibraryOtomation.Staff
 
 		private void LoadRequests()
 		{
-			dgvRequestsReadOnly.DataSource = DatabaseFunctions.GetAllResourceRequests(null);
-			UiTheme.ConfigureColumns(dgvRequestsReadOnly, new[]
-			{
-				new UiTheme.ColumnSpec("Title", "Kaynak Adı", 190F),
-				new UiTheme.ColumnSpec("Author", "Yazar", 130F),
-				new UiTheme.ColumnSpec("RequestedBy", "Talep Eden", 130F),
-				new UiTheme.ColumnSpec("SuggestedType", "Tür", 80F),
-				new UiTheme.ColumnSpec("Status", "Durum", 90F),
-				new UiTheme.ColumnSpec("Justification", "Gerekçe", 190F),
-				new UiTheme.ColumnSpec("CreatedAt", "Tarih", 110F, "dd.MM.yyyy HH:mm")
-			});
+			string status = StaffRequestHelper.GetStatusFilter(cmbReqStatus);
+			dgvRequestsReadOnly.DataSource = DatabaseFunctions.GetAllResourceRequests(status, txtReqSearch.Text);
+			StaffRequestHelper.ConfigureGrid(dgvRequestsReadOnly);
 		}
 
 		private void FinesFilter_Changed(object sender, EventArgs e)
@@ -159,6 +163,58 @@ namespace LibraryOtomation.Staff
 		{
 			if (_isInitializing) return;
 			LoadDamageReports();
+		}
+
+		private void ReqFilter_Changed(object sender, EventArgs e)
+		{
+			if (_isInitializing) return;
+			LoadRequests();
+		}
+
+		private void btnReqSearch_Click(object sender, EventArgs e)
+		{
+			LoadRequests();
+		}
+
+		private void btnReqClear_Click(object sender, EventArgs e)
+		{
+			txtReqSearch.Clear();
+			cmbReqStatus.SelectedIndex = 0;
+			LoadRequests();
+		}
+
+		private void txtReqSearch_KeyDown(object sender, KeyEventArgs e)
+		{
+			if (e.KeyCode == Keys.Enter)
+			{
+				e.SuppressKeyPress = true;
+				LoadRequests();
+			}
+		}
+
+		private void btnApproveRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteStatusChange(dgvRequestsReadOnly, "Onaylandi", LoadRequests);
+		}
+
+		private void btnRejectRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteStatusChange(dgvRequestsReadOnly, "Reddedildi", LoadRequests);
+		}
+
+		private void btnCompleteRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteStatusChange(dgvRequestsReadOnly, "Tamamlandi", LoadRequests);
+		}
+
+		private void btnResetPendingRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteStatusChange(dgvRequestsReadOnly, "Beklemede", LoadRequests);
+		}
+
+		private void btnDeleteRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteDelete(dgvRequestsReadOnly, LoadRequests);
 		}
 
 		private void btnMarkFinePaid_Click(object sender, EventArgs e)

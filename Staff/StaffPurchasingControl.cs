@@ -38,14 +38,20 @@ namespace LibraryOtomation.Staff
 			lblOrderPrice.ForeColor = UiTheme.InkMuted;
 			lblLinkedReq.ForeColor = UiTheme.WarmCedar;
 
+			UiTheme.StyleTextBox(txtReqSearch);
 			UiTheme.StyleTextBox(txtSupplier);
 			UiTheme.StyleTextBox(txtOrderTitle);
 			UiTheme.StyleTextBox(txtOrderPrice);
 			UiTheme.StyleComboBox(cmbReqStatus);
 			UiTheme.StyleComboBox(cmbOrderStatus);
 
+			UiTheme.StylePrimaryButton(btnReqSearch);
+			UiTheme.StyleSecondaryButton(btnReqClear);
 			UiTheme.StylePrimaryButton(btnApproveRequest);
 			UiTheme.StyleDangerButton(btnRejectRequest);
+			UiTheme.StylePrimaryButton(btnCompleteRequest);
+			UiTheme.StyleSecondaryButton(btnResetPendingRequest);
+			UiTheme.StyleDangerButton(btnDeleteRequest);
 			UiTheme.StyleSecondaryButton(btnCopyFromRequest);
 			UiTheme.StylePrimaryButton(btnCreateOrder);
 			UiTheme.StyleSecondaryButton(btnDeliverOrder);
@@ -61,9 +67,7 @@ namespace LibraryOtomation.Staff
 			_isInitializing = true;
 			try
 			{
-				cmbReqStatus.Items.Clear();
-				cmbReqStatus.Items.AddRange(new object[] { "Tümü", "Beklemede", "Onaylandi", "Reddedildi", "Satinalmada", "Tamamlandi" });
-				cmbReqStatus.SelectedIndex = 0;
+				StaffRequestHelper.PopulateStatusFilter(cmbReqStatus);
 
 				cmbOrderStatus.Items.Clear();
 				cmbOrderStatus.Items.AddRange(new object[] { "Tümü", "SiparisVerildi", "TeslimAlindi", "Iptal" });
@@ -85,21 +89,9 @@ namespace LibraryOtomation.Staff
 
 		private void LoadRequests()
 		{
-			string status = cmbReqStatus.SelectedItem != null && cmbReqStatus.SelectedItem.ToString() != "Tümü"
-				? cmbReqStatus.SelectedItem.ToString()
-				: null;
-
-			dgvRequests.DataSource = DatabaseFunctions.GetAllResourceRequests(status);
-			UiTheme.ConfigureColumns(dgvRequests, new[]
-			{
-				new UiTheme.ColumnSpec("Title", "Kaynak Adı", 190F),
-				new UiTheme.ColumnSpec("Author", "Yazar", 120F),
-				new UiTheme.ColumnSpec("Publisher", "Yayınevi", 110F),
-				new UiTheme.ColumnSpec("RequestedBy", "Talep Eden", 120F),
-				new UiTheme.ColumnSpec("SuggestedType", "Tür", 80F),
-				new UiTheme.ColumnSpec("Status", "Durum", 90F),
-				new UiTheme.ColumnSpec("CreatedAt", "Tarih", 110F, "dd.MM.yyyy HH:mm")
-			});
+			string status = StaffRequestHelper.GetStatusFilter(cmbReqStatus);
+			dgvRequests.DataSource = DatabaseFunctions.GetAllResourceRequests(status, txtReqSearch.Text);
+			StaffRequestHelper.ConfigureGrid(dgvRequests);
 		}
 
 		private void LoadOrders()
@@ -128,48 +120,68 @@ namespace LibraryOtomation.Staff
 			RefreshData();
 		}
 
-		private void SetSelectedRequestStatus(string status)
+		private void btnReqSearch_Click(object sender, EventArgs e)
 		{
-			DataRowView row = UiTheme.GetSelectedRow(dgvRequests);
-			if (row == null)
-			{
-				MessageBox.Show("Lütfen işlem yapmak istediğiniz talebi seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-				return;
-			}
+			LoadRequests();
+		}
 
-			string title = Convert.ToString(row["Title"]);
-			bool isReject = string.Equals(status, "Reddedildi", StringComparison.OrdinalIgnoreCase);
-			bool confirmed = isReject
-				? UiTheme.ConfirmDanger("\"" + title + "\" kaynak talebini reddetmek istediğinize emin misiniz?", "Talep Reddetme Onayı")
-				: UiTheme.ConfirmAction("\"" + title + "\" kaynak talebini onaylamak istediğinize emin misiniz?", "Talep Onayı");
-			if (!confirmed)
-				return;
+		private void btnReqClear_Click(object sender, EventArgs e)
+		{
+			txtReqSearch.Clear();
+			cmbReqStatus.SelectedIndex = 0;
+			LoadRequests();
+		}
 
-			try
+		private void txtReqSearch_KeyDown(object sender, KeyEventArgs e)
+		{
+			if (e.KeyCode == Keys.Enter)
 			{
-				DatabaseFunctions.UpdateResourceRequestStatus(Convert.ToInt32(row["RequestId"]), status);
+				e.SuppressKeyPress = true;
 				LoadRequests();
-			}
-			catch (Exception ex)
-			{
-				MessageBox.Show(DatabaseFunctions.GetErrorMessage(ex), "Hata", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 			}
 		}
 
 		private void btnApproveRequest_Click(object sender, EventArgs e)
 		{
-			SetSelectedRequestStatus("Onaylandi");
+			StaffRequestHelper.ExecuteStatusChange(dgvRequests, "Onaylandi", LoadRequests);
 		}
 
 		private void btnRejectRequest_Click(object sender, EventArgs e)
 		{
-			SetSelectedRequestStatus("Reddedildi");
+			StaffRequestHelper.ExecuteStatusChange(dgvRequests, "Reddedildi", LoadRequests);
+		}
+
+		private void btnCompleteRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteStatusChange(dgvRequests, "Tamamlandi", LoadRequests);
+		}
+
+		private void btnResetPendingRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteStatusChange(dgvRequests, "Beklemede", LoadRequests);
+		}
+
+		private void btnDeleteRequest_Click(object sender, EventArgs e)
+		{
+			StaffRequestHelper.ExecuteDelete(dgvRequests, LoadRequests);
 		}
 
 		private void btnCopyFromRequest_Click(object sender, EventArgs e)
 		{
 			DataRowView row = UiTheme.GetSelectedRow(dgvRequests);
-			if (row == null) return;
+			if (row == null)
+			{
+				MessageBox.Show("Lütfen siparişe aktarılacak kaynak talebini seçiniz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
+
+			string status = Convert.ToString(row["Status"]);
+			if (string.Equals(status, "Reddedildi", StringComparison.OrdinalIgnoreCase) ||
+				string.Equals(status, "Tamamlandi", StringComparison.OrdinalIgnoreCase))
+			{
+				MessageBox.Show("Reddedilmiş veya tamamlanmış bir talep için yeni sipariş doldurulamaz.", "Uyarı", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				return;
+			}
 
 			_linkedRequestId = Convert.ToInt32(row["RequestId"]);
 			txtOrderTitle.Text = Convert.ToString(row["Title"]);

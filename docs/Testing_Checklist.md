@@ -144,7 +144,7 @@ Her personelle giriş yaparak **yalnızca** kendi yetkili sekmelerinin göründ�
 - [ ] **Rezervasyon İptali (`Rezervasyonu İptal Et`):** `Beklemede` veya `Hazir` kayıt seçildiğinde `ConfirmDanger` açılır; onaylanınca rezervasyon `Iptal` olur ve ayrılmış kopya varsa `Rafta` (veya sıradaki bekleyene) geçirilir.
 - [ ] **Süresi Dolan Hazır Rezervasyonlar:** `Süresi Dolan Hazır Rezervasyonları Kapat` `ConfirmDanger` ile onay ister; `ReadyUntil < SYSDATETIME()` olan `Hazir` kayıtları `SuresiDoldu` durumuna geçirir ve kopyayı sıradaki bekleyene devreder veya `Rafta` yapar.
 - [ ] **Hasar Çözümleme (`Hasar Kaydını Çözümle`):** Hedef durum `Rafta` / `Onarimda` iken `ConfirmAction`, `Kayip` seçiliyken `ConfirmDanger` açılır; onaylanınca rapor `IsResolved = 1` ve kopya yeni durumuna geçer.
-- [ ] **Kaynak Talepleri (Salt Okunur):** Üye talepleri listesi güncel görünür.
+- [ ] **Kaynak Talepleri (`Kaynak Talepleri` alt sekmesi):** Durum filtresi ve Türkçe yazım toleranslı arama (`Ara`/`Temizle`) çalışır; `Onayla` (`ConfirmAction`), `Reddet` (`ConfirmDanger`), `Tamamlandı İşaretle` (`ConfirmAction`), `Beklemeye Al` (`ConfirmAction`) ve `Talebi Sil` (`ConfirmDanger`) işlemleri doğrudan çalışır, aktif satın alma siparişi varken `Reddet`/`Beklemeye Al`/`Talebi Sil` engellenir ve `MailQueue` (`Bilgi`) bildirimi eklenir.
 
 ### 4.4 Fiziksel Katalog (`StaffCatalogControl` — `katalog` / `admin`)
 - [ ] **Kategori Ekleme (`Kategori Ekle`):** Yeni kategori eklenip açılır listeye yansır.
@@ -159,9 +159,13 @@ Her personelle giriş yaparak **yalnızca** kendi yetkili sekmelerinin göründ�
 - [ ] **CRUD & Onaylar:** `Yeni Ekle`, `Güncelle` (`ConfirmAction`), `Sil` (`ConfirmDanger`) çalışır; `Aktif` kutusu kapatılan e-kaynak üye tarafında açılamaz.
 
 ### 4.7 Talep & Satın Alma (`StaffPurchasingControl` — `satinalma` / `admin`)
-- [ ] **Talep Onayla / Reddet:** `Onayla` (`ConfirmAction`) talep durumunu `Onaylandi`, `Reddet` (`ConfirmDanger`) `Reddedildi` yapar.
-- [ ] **Talepten Sipariş Oluşturma:** `Seçili Talepten Sipariş Bilgisi Doldur` form alanlarını doldurur; `Yeni Sipariş Oluştur` (`ConfirmAction`, adet/toplam gösterir) siparişi oluşturup bağlı talebi `Satinalmada` yapar.
-- [ ] **Teslim Alındı / İptal:** `Teslim Alındı İşaretle` (`ConfirmAction`) `DeliveredDate`'i yazar ve bağlı talebi `Tamamlandi` yapar; `Siparişi İptal Et` (`ConfirmDanger`) siparişi `Iptal` yapar.
+- [ ] **Talep Filtre, Arama & Sütunlar:** Durum filtresi ve arama (`Ara`/`Temizle`) çalışır; tabloda `ISBN / ISSN` ve `Gerekçe` sütunları görünür.
+- [ ] **Talep İşlemleri (`Onayla` / `Reddet` / `Tamamlandı İşaretle` / `Beklemeye Al` / `Talebi Sil`):**
+  - Aynı duruma tekrar geçiş yapılmaya çalışıldığında onay açılmadan bilgi mesajı verir.
+  - `Onayla` (`Onaylandi`), `Reddet` (`Reddedildi`), `Tamamlandı İşaretle` (`Tamamlandi`) işlemleri `MailQueue` tablosuna `Bilgi` e-postası ekler.
+  - Aktif `SiparisVerildi` siparişi bulunan talep `Reddedildi`/`Beklemede` yapılamaz ve bağlı siparişi olan talep silinemez.
+- [ ] **Talepten Sipariş Oluşturma:** `Reddedildi` veya `Tamamlandi` talep seçiliyken `Sipariş Bilgisi Doldur` engellenir; uygun talepte form alanlarını doldurur ve `Yeni Sipariş Oluştur` (`ConfirmAction`, adet/toplam gösterir) siparişi oluşturup bağlı talebi `Satinalmada` yapar (`MailQueue` `Bilgi` bildirimi eklenir).
+- [ ] **Teslim Alındı / İptal:** `Teslim Alındı İşaretle` (`ConfirmAction`) `DeliveredDate`'i yazar ve bağlı talebi `Tamamlandi` (+ `MailQueue` `Bilgi`) yapar; `Siparişi İptal Et` (`ConfirmDanger`) siparişi `Iptal` yapar ve başka aktif sipariş yoksa bağlı talebi yeniden `Onaylandi` durumuna alır.
 
 ### 4.8 Kullanıcılar & Kurallar (`StaffUsersRulesControl` — Yalnızca `admin`)
 - [ ] **Yeni Kullanıcı Oluştur (`Yeni Kullanıcı Oluştur`):** Zorunlu alan/e-posta/şifre doğrulamalarından sonra `ConfirmAction` açılır; onaylanınca yeni kullanıcı oluşturulur.

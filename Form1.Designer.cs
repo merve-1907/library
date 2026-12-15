@@ -183,14 +183,12 @@
 			// lnkRegister
 			// 
 			this.lnkRegister.AutoSize = true;
-			this.lnkRegister.Enabled = false;
 			this.lnkRegister.Location = new System.Drawing.Point(31, 224);
 			this.lnkRegister.Name = "lnkRegister";
 			this.lnkRegister.Size = new System.Drawing.Size(135, 13);
 			this.lnkRegister.TabIndex = 7;
 			this.lnkRegister.TabStop = true;
 			this.lnkRegister.Text = "Hesabınız yok mu? Kayıt Ol";
-			this.lnkRegister.Visible = false;
 			this.lnkRegister.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.lnkRegister_LinkClicked);
 			// 
 			// lnkForgotPassword
